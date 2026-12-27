@@ -46,7 +46,6 @@
     /* إشعار التثبيت */
     .install { position: fixed; top: 14px; left: 14px; right: 14px; max-width: 420px; margin: 0 auto; z-index: 20; padding: 46px 18px 16px; border: 2px solid #facc15; border-radius: 16px; background: #0f172a; box-shadow: 0 18px 40px rgba(0,0,0,.6); }
     .install p { color: #f8fafc; }
-    .install #closeInstall { position: absolute; top: 8px; left: 8px; width: auto; margin: 0; padding: 4px 11px; font-size: 1rem; background: #334155; color: #fff; }
     .note { border: 2px solid #dc2626; border-radius: 12px; padding: 12px; background: rgba(220,38,38,.1); }
     .install { position: fixed; top: 14px; left: 14px; right: 14px; margin: 0 auto; max-width: 420px; z-index: 20; padding: 14px 18px 18px; background: #1e293b; border: 2px solid #facc15; border-radius: 16px; box-shadow: 0 18px 40px rgba(0,0,0,.6); animation: drop .5s ease-out; }
     .install p { color: #f8fafc; margin: 0 0 12px; }
@@ -54,13 +53,26 @@
     .install #closeInstall { display: block; width: 32px; margin: 0 0 6px; margin-inline-start: auto; padding: 2px; background: transparent; color: #f8fafc; font-size: 1.4rem; }
     @keyframes drop { from { transform: translateY(-120%); } }
     .note { border: 3px solid #dc2626; border-radius: 12px; padding: 12px; background: rgba(220,38,38,.1); line-height: 1.7; }
+    /* تصميم الإشعار الجديد */
+    .install { top: 90px; max-width: 380px; padding: 30px 22px 22px; background: #fff; border: 0; border-top: 8px solid #39ff14; border-radius: 22px; }
+    .install p { color: #0f172a; font-size: 1.1rem; margin-bottom: 16px; }
+    .install #installBtn { background: #172554; color: #fff; border-radius: 999px; }
+    .install #installMsg { color: #334155; }
+    .install #closeInstall { position: absolute; top: -16px; left: -8px; width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; background: #dc2626; color: #fff; border: 3px solid #fff; font-size: 1.6rem; line-height: 1; }
+    .install { max-width: 480px; padding: 48px 32px 32px; border-top: 0; }
+    .install p { font-size: 1.3rem; }
+    .install #installBtn { font-size: 1.35rem; padding: 18px; }
+    .install #closeInstall { top: 8px; left: 8px; width: auto; height: auto; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; color: #475569; }
+    .works { color: #f8fafc; }
+    .install { max-width: 560px; padding: 58px 40px 42px; }
+    .install #closeInstall { left: auto; right: 10px; }
+    @media (display-mode: standalone) { .install { display: none; } }
   </style>
 </head>
 <body>
   <div class="install" role="dialog" aria-label="تثبيت التطبيق">
     <button id="closeInstall" type="button" aria-label="إغلاق">×</button>
     
-    <button id="closeInstall" type="button" aria-label="إغلاق">✕</button>
     <p>يمكنك تثبيت هذا الموقع كتطبيق</p>
     <button id="installBtn" type="button">تثبيت التطبيق</button>
     <div id="installMsg" aria-live="polite"></div>
@@ -186,12 +198,12 @@
           : 'من قائمة المتصفح اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية. وقد يكون مثبتًا عندك من قبل.';
       }
     });
-    document.getElementById('closeInstall').addEventListener('click', () => {
-      installBox.style.display = 'none';
-    });
-    document.getElementById('closeInstall').addEventListener('click', () => {
-      document.querySelector('.install').style.display = 'none';
-    });
+  </script>
+  <script>
+    // زر الإغلاق مستقل عن باقي الكود
+    document.getElementById('closeInstall').onclick = function () {
+      this.parentElement.remove();
+    };
   </script>
 </body>
 </html>
