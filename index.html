@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>محوّل الصوت</title>
+  <title>أبو السريع</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: #f8fafc; background: radial-gradient(circle at top, #172554 0%, #0b1120 55%, #020617 100%); }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: #f8fafc; background: repeating-linear-gradient(115deg, transparent 0 60px, rgba(250,204,21,.07) 60px 64px), linear-gradient(160deg, #3b0764 0%, #1e1b4b 50%, #042f2e 100%) fixed; }
     .card { width: 100%; max-width: 560px; background: rgba(30,41,59,.94); border: 1px solid #334155; border-radius: 20px; padding: 26px; box-shadow: 0 24px 50px rgba(0,0,0,.45); }
     h1 { margin: 0 0 8px; font-size: 1.4rem; text-align: center; }
     .sub { margin: 0 0 18px; color: #cbd5e1; font-size: .94rem; line-height: 1.6; text-align: center; }
@@ -15,7 +15,8 @@
     button { width: 100%; margin-top: 12px; border: 0; border-radius: 11px; padding: 13px 16px; font-size: .96rem; font-weight: 700; background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #082f49; cursor: pointer; }
     button:disabled { opacity: .5; cursor: not-allowed; }
     .status { margin-top: 12px; font-size: .9rem; color: #cbd5e1; line-height: 1.5; text-align: center; word-break: break-word; }
-    audio { width: 100%; margin-top: 12px; display: none; }
+    audio, video { width: 100%; margin-top: 12px; display: none; }
+    video { max-height: 60vh; }
     .dl { display: none; margin-top: 10px; padding: 12px; border-radius: 11px; background: #22c55e; color: #052e16; font-weight: 700; text-align: center; text-decoration: none; }
     .note { margin-top: 14px; font-size: .78rem; color: #94a3b8; text-align: center; }
     .footer { margin-top: 20px; padding-top: 16px; border-top: 1px solid #334155; text-align: center; }
@@ -28,13 +29,15 @@
 </head>
 <body>
   <main class="card">
-    <h1>محوّل الصوت</h1>
-    <p class="sub">الصق رابط من يوتيوب أو تيك توك أو إنستغرام لاستخراج الصوت.</p>
+    <h1>أبو السريع</h1>
+    <p class="sub">الصق رابط من يوتيوب أو تيك توك أو إنستغرام ونزّله صوت أو فيديو.</p>
     <input id="videoUrl" type="url" placeholder="https://..." aria-label="رابط الفيديو" />
-    <button id="goBtn" type="button">تحويل إلى صوت</button>
+    <button id="goBtn" type="button">تحميل صوت</button>
+    <button id="videoBtn" type="button">تحميل فيديو</button>
     <div class="status" id="status" aria-live="polite"></div>
     <audio id="player" controls></audio>
-    <a id="dlLink" class="dl">حفظ ملف الصوت</a>
+    <video id="videoPlayer" controls playsinline></video>
+    <a id="dlLink" class="dl">حفظ الملف</a>
     <div class="note">المستخدم مسؤول عن امتلاك حق استخدام المحتوى الذي يقوم بتحويله.</div>
     <footer class="footer">
       <div class="dev">محمد المخللاتي — المبرمج</div>
@@ -48,7 +51,9 @@
     const input = document.getElementById('videoUrl');
     const goBtn = document.getElementById('goBtn');
     const statusEl = document.getElementById('status');
-    const player = document.getElementById('player');
+    const videoBtn = document.getElementById('videoBtn');
+    const audioPlayer = document.getElementById('player');
+    const videoPlayer = document.getElementById('videoPlayer');
     const dlLink = document.getElementById('dlLink');
     let audioUrl = null;
 
@@ -70,7 +75,9 @@
       }
     }
 
-    async function convert() {
+    async function convert(mode) {
+      const isVideo = mode === 'video';
+      const player = isVideo ? videoPlayer : audioPlayer;
       // يأخذ الرابط حتى لو كان معه نص (شائع في مشاركة تيك توك)
       const found = input.value.match(/https?:\/\/\S+/);
       const url = found ? found[0] : '';
@@ -79,20 +86,19 @@
         statusEl.textContent = 'الصق رابط يوتيوب أو تيك توك أو إنستغرام.';
         return;
       }
-      goBtn.disabled = true;
-      player.pause();
-      player.style.display = 'none';
+      goBtn.disabled = videoBtn.disabled = true;
+      [audioPlayer, videoPlayer].forEach(p => { p.pause(); p.style.display = 'none'; });
       dlLink.style.display = 'none';
-      statusEl.textContent = 'جاري التحويل... قد يستغرق دقيقة أول مرة.';
+      statusEl.textContent = 'جاري التجهيز... قد يستغرق دقيقة أول مرة.';
       try {
         const res = await fetch('/convert', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url })
+          body: JSON.stringify({ url, mode })
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || 'فشل التحويل.');
+          throw new Error(err.error || 'فشل التحميل.');
         }
         const blob = await res.blob();
         if (audioUrl) URL.revokeObjectURL(audioUrl);
@@ -100,19 +106,20 @@
         player.src = audioUrl;
         player.style.display = 'block';
         dlLink.href = audioUrl;
-        dlLink.download = site + '-audio.m4a';
+        dlLink.download = site + (isVideo ? '-video.mp4' : '-audio.m4a');
         dlLink.style.display = 'block';
-        statusEl.textContent = 'تم التحويل. اسمع الصوت أو احفظه.';
+        statusEl.textContent = 'جاهز. شغّله أو احفظه.';
       } catch (e) {
         statusEl.textContent = e.message;
       } finally {
-        goBtn.disabled = false;
+        goBtn.disabled = videoBtn.disabled = false;
       }
     }
 
-    goBtn.addEventListener('click', convert);
+    goBtn.addEventListener('click', () => convert('audio'));
+    videoBtn.addEventListener('click', () => convert('video'));
     input.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !goBtn.disabled) convert();
+      if (e.key === 'Enter' && !goBtn.disabled) convert('audio');
     });
   </script>
 </body>
