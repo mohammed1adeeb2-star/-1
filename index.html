@@ -51,6 +51,8 @@
     <input id="videoUrl" type="url" placeholder="https://..." aria-label="رابط الفيديو" />
     <button id="goBtn" type="button">تحميل صوت</button>
     <button id="videoBtn" type="button">تحميل فيديو</button>
+    <button id="installBtn" type="button">تثبيت التطبيق</button>
+    <div class="status" id="installMsg" aria-live="polite"></div>
     <div class="status" id="status" aria-live="polite"></div>
     <audio id="player" controls></audio>
     <video id="videoPlayer" controls playsinline></video>
@@ -137,6 +139,27 @@
     videoBtn.addEventListener('click', () => convert('video'));
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !goBtn.disabled) convert('audio');
+    });
+
+    // زر التثبيت على اللابتوب
+    let installPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    const installMsg = document.getElementById('installMsg');
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      installPrompt = e;
+    });
+    window.addEventListener('appinstalled', () => {
+      installMsg.textContent = 'تم التثبيت. ابحث عن أبو السريع في قائمة ابدأ.';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        await installPrompt.userChoice;
+        installPrompt = null;
+      } else {
+        installMsg.textContent = 'المتصفح لم يسمح بالتثبيت الآن. قد يكون التطبيق مثبتًا: ابحث عن أبو السريع في قائمة ابدأ.';
+      }
     });
   </script>
 </body>
