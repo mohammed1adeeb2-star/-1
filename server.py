@@ -39,7 +39,7 @@ def convert():
     data = request.get_json(silent=True) or {}
     url = (data.get("url") or "").strip()
     if not is_allowed(url):
-        return jsonify({"error": "الصق رابط يوتيوب أو تيك توك أو إنستغرام."}), 400
+        return jsonify({"error": "الصق رابط فيديو صحيح."}), 400
 
     is_video = data.get("mode") == "video"
     ext = "mp4" if is_video else "m4a"
