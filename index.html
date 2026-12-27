@@ -44,6 +44,7 @@
     .install button { margin: 0; font-size: 1.25rem; padding: 16px 28px; background: #facc15; color: #1e1b4b; }
     .install p { margin: 8px 0 0; font-weight: 700; }
     #installMsg { margin-top: 6px; font-size: .88rem; line-height: 1.6; color: #cbd5e1; }
+    @media (display-mode: standalone) { .install { display: none; } }
   </style>
 </head>
 <body>
@@ -152,10 +153,13 @@
     let installPrompt = null;
     const installBtn = document.getElementById('installBtn');
     const installMsg = document.getElementById('installMsg');
+    const installBox = document.querySelector('.install');
+    // إخفاء الزر داخل التطبيق فقط (آيفون)
+    if (navigator.standalone) installBox.style.display = 'none';
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault();
       installPrompt = e;
-    });
+          });
     window.addEventListener('appinstalled', () => {
       installMsg.textContent = 'تم التثبيت. ابحث عن أبو السريع في قائمة ابدأ.';
     });
