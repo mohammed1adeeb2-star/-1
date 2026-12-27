@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>صوتياتي — محوّل الصوت | محمد المخللاتي</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #172554 0%, #0b1120 55%, #020617 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(30, 41, 59, 0.94);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    p.sub { margin: 0 0 18px; color: #cbd5e1; font-size: 0.92rem; line-height: 1.55; }
+    input[type="url"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+    input[type="url"]:focus { border-color: #38bdf8; }
+    button {
+      width: 100%;
+      margin-top: 12px;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #082f49;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { margin-top: 12px; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5; }
+    audio { width: 100%; margin-top: 12px; display: none; }
+    a.dl {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 11px;
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+    .note { margin-top: 14px; font-size: 0.78rem; color: #94a3b8; text-align: center; }
+    .footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #334155;
+      text-align: center;
+    }
+    .dev { font-weight: 800; margin-bottom: 10px; }
+    .social { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .social a {
+      text-decoration: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .insta { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); color: #fff; }
+    .whats { background: #22c55e; color: #052e16; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>صوتياتي — محوّل الصوت</h1>
+    <p class="sub">الصق رابط يوتيوب ليتم استخراج الصوت وتشغيله وتحميله داخل نفس الصفحة عبر السيرفر المحلي على جهازك.</p>
+
+    <input id="ytUrl" type="url" placeholder="https://youtube.com..." />
+    <button id="goBtn" type="button">تحويل إلى صوت الآن</button>
+
+    <div class="status" id="status"></div>
+    <audio id="player" controls></audio>
+    <a id="dlLink" class="dl" download="audio.m4a">حفظ ملف الصوت على الجهاز</a>
+
+    <div class="note">المستخدم مسؤول عن امتلاك حق استخدام المحتوى الذي يقوم بتحويله.</div>
+
+    <footer class="footer">
+      <div class="dev">محمد المخللاتي — المبرمج</div>
+      <div class="social">
+        <a class="insta" href="https://instagram.com" target="_blank" rel="noopener">إنستغرام</a>
+        <a class="whats" href="https://wa.me" target="_blank" rel="noopener">واتساب</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const ytUrl = document.getElementById('ytUrl');
+    const goBtn = document.getElementById('goBtn');
+    const statusEl = document.getElementById('status');
+    const player = document.getElementById('player');
+    const dlLink = document.getElementById('dlLink');
+    let audioUrl = null;
+
+    goBtn.addEventListener('click', async () => {
+      const url = ytUrl.value.trim();
+      if (!url) {
+        statusEl.textContent = 'الصق رابط يوتيوب أولاً.';
+        return;
+      }
+
+      goBtn.disabled = true;
+      player.style.display = 'none';
+      dlLink.style.display = 'none';
+      statusEl.textContent = 'جاري سحب الصوت وتجهيزه داخل الصفحة...';
+
+      try {
+        const res = await fetch('http://127.0.0', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'تأكد أن ملف server.py شغال في الخلفية.');
+        }
+
+        const blob = await res.blob();
+        if (audioUrl) URL.revokeObjectURL(audioUrl);
+        audioUrl = URL.createObjectURL(blob);
+
+        player.src = audioUrl;
+        player.style.display = 'block';
+        dlLink.href = audioUrl;
+        dlLink.download = 'youtube-audio.m4a';
+        dlLink.style.display = 'block';
+        statusEl.textContent = 'تم التحويل بنجاح — اسمع الصوت أو اضغط حفظ.';
+      } catch (e) {
+        statusEl.textContent = e.message;
+      } finally {
+        goBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
