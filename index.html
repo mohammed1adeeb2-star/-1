@@ -1,177 +1,23 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ومضة</title>
-  <link rel="manifest" href="/manifest.json?v=3" />
-  <link rel="apple-touch-icon" href="/icon-192.png?v=2" />
-  <link rel="icon" href="/icon-192.png?v=2" />
-  <meta name="theme-color" content="#172554" />
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: #f8fafc; background: repeating-linear-gradient(115deg, transparent 0 60px, rgba(250,204,21,.07) 60px 64px), linear-gradient(160deg, #3b0764 0%, #1e1b4b 50%, #042f2e 100%) fixed; }
-    .card { width: 100%; max-width: 560px; background: rgba(30,41,59,.94); border: 1px solid #334155; border-radius: 20px; padding: 26px; box-shadow: 0 24px 50px rgba(0,0,0,.45); }
-    h1 { margin: 0 0 8px; font-size: 1.4rem; text-align: center; }
-    .sub { margin: 0 0 18px; color: #cbd5e1; font-size: .94rem; line-height: 1.6; text-align: center; }
-    input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 1rem; direction: ltr; text-align: left; }
-    input:focus { border-color: #38bdf8; }
-    button { width: 100%; margin-top: 12px; border: 0; border-radius: 11px; padding: 13px 16px; font-size: .96rem; font-weight: 700; background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #082f49; cursor: pointer; }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    .status { margin-top: 12px; font-size: .9rem; color: #cbd5e1; line-height: 1.5; text-align: center; word-break: break-word; }
-    audio, video { width: 100%; margin-top: 12px; display: none; }
-    video { max-height: 60vh; }
-    .dl { display: none; margin-top: 10px; padding: 12px; border-radius: 11px; background: #22c55e; color: #052e16; font-weight: 700; text-align: center; text-decoration: none; }
-    .note { margin-top: 14px; font-size: .78rem; color: #94a3b8; text-align: center; }
-    .footer { margin-top: 20px; padding-top: 16px; border-top: 1px solid #334155; text-align: center; }
-    .dev { font-weight: 800; margin-bottom: 10px; }
-    .social { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .social a { text-decoration: none; padding: 9px 16px; border-radius: 10px; font-size: .88rem; font-weight: 700; }
-    .insta { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); color: #fff; }
-    .whats { background: #22c55e; color: #052e16; }
-    body { padding-bottom: 52px; }
-    .corner { position: fixed; left: 14px; bottom: 12px; font-size: .82rem; font-weight: 700; color: #f8fafc; background: rgba(15,23,42,.85); padding: 6px 12px; border-radius: 8px; }
-    .works { margin: -10px 0 18px; font-size: .86rem; font-weight: 700; color: #facc15; text-align: center; }
-    body { flex-direction: column; padding-bottom: 20px; }
-    .footer { align-self: flex-end; margin-top: auto; padding: 12px; border: 1px solid #334155; border-radius: 14px; background: rgba(15,23,42,.9); }
-    .card { margin-top: auto; margin-bottom: 16px; }
-    .warn { color: #dc2626; font-size: .95rem; font-weight: 800; }
-    .soft { color: #fca5a5; }
-    .install { align-self: flex-start; max-width: 320px; margin-bottom: 16px; text-align: center; }
-    .install button { margin: 0; font-size: 1.25rem; padding: 16px 28px; background: #facc15; color: #1e1b4b; }
-    .install p { margin: 8px 0 0; font-weight: 700; }
-    #installMsg { margin-top: 6px; font-size: .88rem; line-height: 1.6; color: #cbd5e1; }
-    @media (display-mode: standalone) { .install { display: none; } }
-    body { background: radial-gradient(circle at top, #172554 0%, #0b1120 55%, #020617 100%) fixed; }
-  </style>
-</head>
-<body>
-  <div class="install">
-    <button id="installBtn" type="button">تثبيت التطبيق</button>
-    <p>يمكنك تثبيت هذا الموقع كتطبيق</p>
-    <div id="installMsg" aria-live="polite"></div>
-  </div>
-  <main class="card">
-    <h1>ومضة</h1>
-    <p class="sub">الصق رابط الفيديو ونزّله صوت أو فيديو.</p>
-    <p class="works">يعمل مع إنستغرام وتيك توك وفيسبوك</p>
-    <input id="videoUrl" type="url" placeholder="https://..." aria-label="رابط الفيديو" />
-    <button id="goBtn" type="button">تحميل صوت</button>
-    <button id="videoBtn" type="button">تحميل فيديو</button>
-    <div class="status" id="status" aria-live="polite"></div>
-    <audio id="player" controls></audio>
-    <video id="videoPlayer" controls playsinline></video>
-    <a id="dlLink" class="dl">حفظ الملف</a>
-    <div class="note"><strong class="warn">يرجى عدم تحميل ما فيه موسيقى أو ما لا يجوز شرعًا.</strong><br /><span class="soft">المستخدم هو المسؤول عما يحمّله وعن امتلاكه حق استخدامه.</span></div>
-  </main>
-    <footer class="footer">
-      <div class="dev">محمد المخللاتي — المبرمج</div>
-      <div class="social">
-        <a class="insta" href="https://www.instagram.com/mohammed_almokhalalati/" target="_blank" rel="noopener">إنستغرام</a>
-        <a class="whats" href="https://wa.me/972599053408" target="_blank" rel="noopener">واتساب</a>
-      </div>
-    </footer>
-  <script>
-    const input = document.getElementById('videoUrl');
-    const goBtn = document.getElementById('goBtn');
-    const statusEl = document.getElementById('status');
-    const videoBtn = document.getElementById('videoBtn');
-    const audioPlayer = document.getElementById('player');
-    const videoPlayer = document.getElementById('videoPlayer');
-    const dlLink = document.getElementById('dlLink');
-    let audioUrl = null;
-
-    // المواقع المسموحة
-    const SITES = {
-      youtube: ['youtube.com', 'youtu.be'],
-      tiktok: ['tiktok.com'],
-      instagram: ['instagram.com'],
-      facebook: ['facebook.com', 'fb.watch']
-    };
-
-    function detectSite(text) {
-      try {
-        const host = new URL(text).hostname.toLowerCase();
-        return Object.keys(SITES).find(name =>
-          SITES[name].some(d => host === d || host.endsWith('.' + d))
-        );
-      } catch (e) {
-        return undefined;
-      }
+{
+  "name": "ومضة",
+  "short_name": "ومضة",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/wamda",
+  "start_url": "/?app=wamda",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#172554",
+  "icons": [
+    {
+      "src": "/icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png"
     }
-
-    async function convert(mode) {
-      const isVideo = mode === 'video';
-      const player = isVideo ? videoPlayer : audioPlayer;
-      // يأخذ الرابط حتى لو كان معه نص (شائع في مشاركة تيك توك)
-      const found = input.value.match(/https?:\/\/\S+/);
-      const url = found ? found[0] : '';
-      const site = detectSite(url);
-      if (!site) {
-        statusEl.textContent = 'الصق رابط فيديو صحيح.';
-        return;
-      }
-      goBtn.disabled = videoBtn.disabled = true;
-      [audioPlayer, videoPlayer].forEach(p => { p.pause(); p.style.display = 'none'; });
-      dlLink.style.display = 'none';
-      statusEl.textContent = 'جاري التجهيز... قد يستغرق دقيقة أول مرة.';
-      try {
-        const res = await fetch('/convert', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url, mode })
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || 'فشل التحميل.');
-        }
-        const blob = await res.blob();
-        if (audioUrl) URL.revokeObjectURL(audioUrl);
-        audioUrl = URL.createObjectURL(blob);
-        player.src = audioUrl;
-        player.style.display = 'block';
-        dlLink.href = audioUrl;
-        dlLink.download = site + (isVideo ? '-video.mp4' : '-audio.m4a');
-        dlLink.style.display = 'block';
-        statusEl.textContent = 'جاهز. شغّله أو احفظه.';
-      } catch (e) {
-        statusEl.textContent = e.message;
-      } finally {
-        goBtn.disabled = videoBtn.disabled = false;
-      }
-    }
-
-    goBtn.addEventListener('click', () => convert('audio'));
-    videoBtn.addEventListener('click', () => convert('video'));
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !goBtn.disabled) convert('audio');
-    });
-
-    // زر التثبيت على اللابتوب
-    let installPrompt = null;
-    const installBtn = document.getElementById('installBtn');
-    const installMsg = document.getElementById('installMsg');
-    const installBox = document.querySelector('.install');
-    // إخفاء الزر داخل التطبيق فقط (آيفون)
-    if (navigator.standalone) installBox.style.display = 'none';
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      installPrompt = e;
-          });
-    window.addEventListener('appinstalled', () => {
-      installMsg.textContent = 'تم التثبيت. ابحث عن ومضة في قائمة ابدأ.';
-    });
-    installBtn.addEventListener('click', async () => {
-      if (installPrompt) {
-        installPrompt.prompt();
-        await installPrompt.userChoice;
-        installPrompt = null;
-      } else {
-        installMsg.textContent = /iphone|ipad/i.test(navigator.userAgent)
-          ? 'في Safari اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية.'
-          : 'من قائمة المتصفح اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية. وقد يكون مثبتًا عندك من قبل.';
-      }
-    });
-  </script>
-</body>
-</html>
+  ]
+}
