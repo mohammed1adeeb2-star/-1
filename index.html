@@ -35,6 +35,8 @@
     body { flex-direction: column; padding-bottom: 20px; }
     .footer { align-self: flex-end; margin-top: auto; padding: 12px; border: 1px solid #334155; border-radius: 14px; background: rgba(15,23,42,.9); }
     .card { margin-top: auto; margin-bottom: 16px; }
+    .warn { color: #dc2626; font-size: .95rem; font-weight: 800; }
+    .soft { color: #fca5a5; }
   </style>
 </head>
 <body>
@@ -50,7 +52,7 @@
     <audio id="player" controls></audio>
     <video id="videoPlayer" controls playsinline></video>
     <a id="dlLink" class="dl">حفظ الملف</a>
-    <div class="note">يرجى عدم تحميل ما فيه موسيقى أو ما لا يجوز شرعًا.<br />المستخدم هو المسؤول عما يحمّله وعن امتلاكه حق استخدامه.</div>
+    <div class="note"><strong class="warn">يرجى عدم تحميل ما فيه موسيقى أو ما لا يجوز شرعًا.</strong><br /><span class="soft">المستخدم هو المسؤول عما يحمّله وعن امتلاكه حق استخدامه.</span></div>
   </main>
     <footer class="footer">
       <div class="dev">محمد المخللاتي — المبرمج</div>
