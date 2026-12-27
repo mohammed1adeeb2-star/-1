@@ -1,7 +1,7 @@
 import glob
 import os
 import uuid
-from flask import Flask, jsonify, request, send_file
+from flask import Flask, after_this_request, jsonify, request, send_file
 from flask_cors import CORS
 import yt_dlp
 
@@ -46,7 +46,17 @@ def convert():
 
     file_path = matches[0]
     ext = os.path.splitext(file_path)[1] or ".m4a"
+
+    @after_this_request
+    def cleanup(response):
+        try:
+            os.remove(file_path)
+        except OSError:
+            pass
+        return response
+
     return send_file(file_path, as_attachment=True, download_name=f"{title}{ext}")
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000)
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)
