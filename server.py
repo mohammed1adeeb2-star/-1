@@ -1,6 +1,8 @@
 import glob
 import os
 import uuid
+from urllib.parse import urlparse
+
 from flask import Flask, after_this_request, jsonify, request, send_file
 from flask_cors import CORS
 import yt_dlp
@@ -9,8 +11,22 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE_DIR, "downloads")
 os.makedirs(OUT_DIR, exist_ok=True)
 
+# المواقع المسموحة
+ALLOWED = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com")
+
 app = Flask(__name__)
 CORS(app)
+
+
+def is_allowed(url):
+    try:
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").lower()
+    except ValueError:
+        return False
+    if parsed.scheme not in ("http", "https"):
+        return False
+    return any(host == d or host.endswith("." + d) for d in ALLOWED)
 
 
 @app.get("/")
@@ -22,47 +38,43 @@ def home():
 def convert():
     data = request.get_json(silent=True) or {}
     url = (data.get("url") or "").strip()
-    if not url or ("youtube.com" not in url and "youtu.be" not in url):
-        return jsonify({"error": "حط رابط يوتيوب صحيح أولاً."}), 400
+    if not is_allowed(url):
+        return jsonify({"error": "الصق رابط يوتيوب أو تيك توك أو إنستغرام."}), 400
 
     job_id = uuid.uuid4().hex
-    out_tpl = os.path.join(OUT_DIR, f"{job_id}.%(ext)s")
-
     ydl_opts = {
-     "format": "bestaudio[ext=m4a]/bestaudio",
-        "outtmpl": out_tpl,
+        # تيك توك وإنستا غالبًا بيعطوا فيديو مع صوت، فنستخرج الصوت منه
+        "format": "bestaudio/best",
+        "outtmpl": os.path.join(OUT_DIR, f"{job_id}.%(ext)s"),
         "noplaylist": True,
         "quiet": True,
-        "extractor_args": {
-            "youtube": {
-                "player_client": ["tv", "web_safari", "mweb"],
-            }
-        },
+        "postprocessors": [
+            {"key": "FFmpegExtractAudio", "preferredcodec": "m4a"}
+        ],
     }
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=True)
-            title = (info.get("title") or "audio").replace("/", "_").replace("\\", "_")
     except Exception as exc:
         return jsonify({"error": f"فشل التحويل: {exc}"}), 500
 
-    matches = glob.glob(os.path.join(OUT_DIR, f"{job_id}.*"))
-    if not matches:
+    file_path = os.path.join(OUT_DIR, f"{job_id}.m4a")
+    if not os.path.exists(file_path):
         return jsonify({"error": "ما انحفظ ملف الصوت."}), 500
 
-    file_path = matches[0]
-    ext = os.path.splitext(file_path)[1] or ".m4a"
+    title = (info.get("title") or "audio")[:80].replace("/", "_").replace("\\", "_")
 
     @after_this_request
     def cleanup(response):
-        try:
-            os.remove(file_path)
-        except OSError:
-            pass
+        for path in glob.glob(os.path.join(OUT_DIR, f"{job_id}.*")):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
         return response
 
-    return send_file(file_path, as_attachment=True, download_name=f"{title}{ext}")
+    return send_file(file_path, as_attachment=True, download_name=f"{title}.m4a")
 
 
 if __name__ == "__main__":
