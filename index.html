@@ -40,10 +40,19 @@
     .card { margin-top: auto; margin-bottom: 16px; }
     .warn { color: #dc2626; font-size: .95rem; font-weight: 800; }
     .soft { color: #fca5a5; }
+    .install { align-self: flex-start; max-width: 320px; margin-bottom: 16px; text-align: center; }
+    .install button { margin: 0; font-size: 1.25rem; padding: 16px 28px; background: #facc15; color: #1e1b4b; }
+    .install p { margin: 8px 0 0; font-weight: 700; }
+    #installMsg { margin-top: 6px; font-size: .88rem; line-height: 1.6; color: #cbd5e1; }
   </style>
 </head>
 <body>
   <div class="bars" aria-hidden="true"><i style="animation-delay:-0.0s"></i><i style="animation-delay:-0.7s"></i><i style="animation-delay:-0.1s"></i><i style="animation-delay:-0.8s"></i><i style="animation-delay:-0.2s"></i><i style="animation-delay:-0.9s"></i><i style="animation-delay:-0.3s"></i><i style="animation-delay:-1.0s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-1.1s"></i><i style="animation-delay:-0.5s"></i><i style="animation-delay:-1.2s"></i><i style="animation-delay:-0.6s"></i><i style="animation-delay:-0.0s"></i><i style="animation-delay:-0.7s"></i><i style="animation-delay:-0.1s"></i><i style="animation-delay:-0.8s"></i><i style="animation-delay:-0.2s"></i><i style="animation-delay:-0.9s"></i><i style="animation-delay:-0.3s"></i></div>
+  <div class="install">
+    <button id="installBtn" type="button">تثبيت التطبيق</button>
+    <p>يمكنك تثبيت هذا الموقع كتطبيق</p>
+    <div id="installMsg" aria-live="polite"></div>
+  </div>
   <main class="card">
     <h1>أبو السريع</h1>
     <p class="sub">الصق رابط الفيديو ونزّله صوت أو فيديو.</p>
@@ -51,8 +60,6 @@
     <input id="videoUrl" type="url" placeholder="https://..." aria-label="رابط الفيديو" />
     <button id="goBtn" type="button">تحميل صوت</button>
     <button id="videoBtn" type="button">تحميل فيديو</button>
-    <button id="installBtn" type="button">تثبيت التطبيق</button>
-    <div class="status" id="installMsg" aria-live="polite"></div>
     <div class="status" id="status" aria-live="polite"></div>
     <audio id="player" controls></audio>
     <video id="videoPlayer" controls playsinline></video>
@@ -158,7 +165,9 @@
         await installPrompt.userChoice;
         installPrompt = null;
       } else {
-        installMsg.textContent = 'المتصفح لم يسمح بالتثبيت الآن. قد يكون التطبيق مثبتًا: ابحث عن أبو السريع في قائمة ابدأ.';
+        installMsg.textContent = /iphone|ipad/i.test(navigator.userAgent)
+          ? 'في Safari اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية.'
+          : 'من قائمة المتصفح اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية. وقد يكون مثبتًا عندك من قبل.';
       }
     });
   </script>
