@@ -34,6 +34,12 @@ def home():
     return send_file(os.path.join(BASE_DIR, "index.html"))
 
 
+# ملفات التطبيق
+@app.get("/<any('manifest.json', 'icon-192.png', 'icon-512.png'):name>")
+def app_files(name):
+    return send_file(os.path.join(BASE_DIR, name))
+
+
 @app.post("/convert")
 def convert():
     data = request.get_json(silent=True) or {}
