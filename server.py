@@ -12,7 +12,7 @@ OUT_DIR = os.path.join(BASE_DIR, "downloads")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 # المواقع المسموحة
-ALLOWED = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com")
+ALLOWED = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com", "facebook.com", "fb.watch")
 
 app = Flask(__name__)
 CORS(app)
