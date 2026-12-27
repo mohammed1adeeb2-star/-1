@@ -1,12 +1,12 @@
 {
-  "name": "أبو السريع",
-  "short_name": "أبو السريع",
+  "name": "ومضة",
+  "short_name": "ومضة",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1e1b4b",
-  "theme_color": "#3b0764",
+  "theme_color": "#39ff14",
   "icons": [
     {
       "src": "/icon-192.png",
