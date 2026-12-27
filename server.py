@@ -41,27 +41,38 @@ def convert():
     if not is_allowed(url):
         return jsonify({"error": "الصق رابط يوتيوب أو تيك توك أو إنستغرام."}), 400
 
+    is_video = data.get("mode") == "video"
+    ext = "mp4" if is_video else "m4a"
+
     job_id = uuid.uuid4().hex
     ydl_opts = {
-        # تيك توك وإنستا غالبًا بيعطوا فيديو مع صوت، فنستخرج الصوت منه
-        "format": "bestaudio/best",
         "outtmpl": os.path.join(OUT_DIR, f"{job_id}.%(ext)s"),
         "noplaylist": True,
         "quiet": True,
-        "postprocessors": [
-            {"key": "FFmpegExtractAudio", "preferredcodec": "m4a"}
-        ],
     }
+    if is_video:
+        # جودة لحد 720 عشان السيرفر المجاني
+        ydl_opts["format"] = "bv*+ba/b"
+        ydl_opts["format_sort"] = ["res:720", "vcodec:h264", "acodec:aac"]
+        ydl_opts["merge_output_format"] = "mp4"
+        ydl_opts["postprocessors"] = [
+            {"key": "FFmpegVideoRemuxer", "preferedformat": "mp4"}
+        ]
+    else:
+        ydl_opts["format"] = "bestaudio/best"
+        ydl_opts["postprocessors"] = [
+            {"key": "FFmpegExtractAudio", "preferredcodec": "m4a"}
+        ]
 
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=True)
     except Exception as exc:
-        return jsonify({"error": f"فشل التحويل: {exc}"}), 500
+        return jsonify({"error": f"فشل التحميل: {exc}"}), 500
 
-    file_path = os.path.join(OUT_DIR, f"{job_id}.m4a")
+    file_path = os.path.join(OUT_DIR, f"{job_id}.{ext}")
     if not os.path.exists(file_path):
-        return jsonify({"error": "ما انحفظ ملف الصوت."}), 500
+        return jsonify({"error": "ما انحفظ الملف."}), 500
 
     title = (info.get("title") or "audio")[:80].replace("/", "_").replace("\\", "_")
 
@@ -74,7 +85,7 @@ def convert():
                 pass
         return response
 
-    return send_file(file_path, as_attachment=True, download_name=f"{title}.m4a")
+    return send_file(file_path, as_attachment=True, download_name=f"{title}.{ext}")
 
 
 if __name__ == "__main__":
