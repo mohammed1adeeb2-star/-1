@@ -7,7 +7,7 @@
   <link rel="manifest" href="/manifest.json?v=3" />
   <link rel="apple-touch-icon" href="/icon-192.png?v=2" />
   <link rel="icon" href="/icon-192.png?v=2" />
-  <meta name="theme-color" content="#39ff14" />
+  <meta name="theme-color" content="#172554" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: #f8fafc; background: repeating-linear-gradient(115deg, transparent 0 60px, rgba(250,204,21,.07) 60px 64px), linear-gradient(160deg, #3b0764 0%, #1e1b4b 50%, #042f2e 100%) fixed; }
@@ -42,12 +42,7 @@
     .install p { margin: 8px 0 0; font-weight: 700; }
     #installMsg { margin-top: 6px; font-size: .88rem; line-height: 1.6; color: #cbd5e1; }
     @media (display-mode: standalone) { .install { display: none; } }
-    /* خلفية فاقعة وثابتة */
-    body { background: radial-gradient(circle at 88% 12%, #eaff00 0 110px, transparent 111px), radial-gradient(circle at 8% 78%, #00e5ff 0 170px, transparent 171px), linear-gradient(135deg, #39ff14, #00f5a0) fixed; }
-    .install button { background: #111111; color: #39ff14; }
-    .install p { color: #111111; }
-    #installMsg { color: #111111; }
-    .card { background: #111827; }
+    body { background: radial-gradient(circle at top, #172554 0%, #0b1120 55%, #020617 100%) fixed; }
   </style>
 </head>
 <body>
@@ -59,7 +54,7 @@
   <main class="card">
     <h1>ومضة</h1>
     <p class="sub">الصق رابط الفيديو ونزّله صوت أو فيديو.</p>
-    <p class="works">يعمل مع إنستغرام وتيك توك</p>
+    <p class="works">يعمل مع إنستغرام وتيك توك وفيسبوك</p>
     <input id="videoUrl" type="url" placeholder="https://..." aria-label="رابط الفيديو" />
     <button id="goBtn" type="button">تحميل صوت</button>
     <button id="videoBtn" type="button">تحميل فيديو</button>
@@ -90,7 +85,8 @@
     const SITES = {
       youtube: ['youtube.com', 'youtu.be'],
       tiktok: ['tiktok.com'],
-      instagram: ['instagram.com']
+      instagram: ['instagram.com'],
+      facebook: ['facebook.com', 'fb.watch']
     };
 
     function detectSite(text) {
