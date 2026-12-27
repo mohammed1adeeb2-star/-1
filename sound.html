@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>صوتياتي — محوّل الصوت | محمد المخللاتي</title>
+  <title>محوّل الصوت</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -25,8 +25,7 @@
       padding: 26px;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
     }
-    h1 { margin: 0 0 6px; font-size: 1.55rem; }
-    p.sub { margin: 0 0 18px; color: #cbd5e1; font-size: 0.92rem; line-height: 1.55; }
+    p.sub { margin: 0 0 18px; color: #cbd5e1; font-size: 0.94rem; line-height: 1.55; text-align: center; }
     input[type="url"] {
       width: 100%;
       padding: 13px 14px;
@@ -53,7 +52,7 @@
       cursor: pointer;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status { margin-top: 12px; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5; }
+    .status { margin-top: 12px; font-size: 0.9rem; color: #cbd5e1; line-height: 1.5; text-align: center; word-break: break-word; }
     audio { width: 100%; margin-top: 12px; display: none; }
     a.dl {
       display: none;
@@ -88,18 +87,13 @@
 </head>
 <body>
   <main class="card">
-    <h1>صوتياتي — محوّل الصوت</h1>
-    <p class="sub">الصق رابط يوتيوب ليتم استخراج الصوت وتشغيله وتحميله داخل نفس الصفحة عبر السيرفر المحلي على جهازك.</p>
-
+    <p class="sub">الصق رابط يوتيوب ليتم استخراج الصوت وتشغيله وتحميله داخل نفس الصفحة.</p>
     <input id="ytUrl" type="url" placeholder="https://youtube.com..." />
     <button id="goBtn" type="button">تحويل إلى صوت الآن</button>
-
     <div class="status" id="status"></div>
     <audio id="player" controls></audio>
     <a id="dlLink" class="dl" download="audio.m4a">حفظ ملف الصوت على الجهاز</a>
-
     <div class="note">المستخدم مسؤول عن امتلاك حق استخدام المحتوى الذي يقوم بتحويله.</div>
-
     <footer class="footer">
       <div class="dev">محمد المخللاتي — المبرمج</div>
       <div class="social">
@@ -108,7 +102,6 @@
       </div>
     </footer>
   </main>
-
   <script>
     const ytUrl = document.getElementById('ytUrl');
     const goBtn = document.getElementById('goBtn');
@@ -123,28 +116,23 @@
         statusEl.textContent = 'الصق رابط يوتيوب أولاً.';
         return;
       }
-
       goBtn.disabled = true;
       player.style.display = 'none';
       dlLink.style.display = 'none';
       statusEl.textContent = 'جاري سحب الصوت وتجهيزه داخل الصفحة...';
-
       try {
-        const res = await fetch('http://127.0.0', {
+        const res = await fetch('/convert', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ url })
         });
-
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || 'تأكد أن ملف server.py شغال في الخلفية.');
+          throw new Error(err.error || 'حدث خطأ أثناء التحويل.');
         }
-
         const blob = await res.blob();
         if (audioUrl) URL.revokeObjectURL(audioUrl);
         audioUrl = URL.createObjectURL(blob);
-
         player.src = audioUrl;
         player.style.display = 'block';
         dlLink.href = audioUrl;
