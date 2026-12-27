@@ -12,9 +12,11 @@ os.makedirs(OUT_DIR, exist_ok=True)
 app = Flask(__name__)
 CORS(app)
 
+
 @app.get("/")
 def home():
     return send_file(os.path.join(BASE_DIR, "sound.html"))
+
 
 @app.post("/convert")
 def convert():
@@ -31,6 +33,11 @@ def convert():
         "outtmpl": out_tpl,
         "noplaylist": True,
         "quiet": True,
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["tv", "web_safari", "mweb"],
+            }
+        },
     }
 
     try:
@@ -56,6 +63,7 @@ def convert():
         return response
 
     return send_file(file_path, as_attachment=True, download_name=f"{title}{ext}")
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
