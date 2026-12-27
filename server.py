@@ -29,7 +29,7 @@ def convert():
     out_tpl = os.path.join(OUT_DIR, f"{job_id}.%(ext)s")
 
     ydl_opts = {
-        "format": "bestaudio/best",
+     "format": "bestaudio[ext=m4a]/bestaudio",
         "outtmpl": out_tpl,
         "noplaylist": True,
         "quiet": True,
