@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أبو السريع</title>
+  <title>ومضة</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <meta name="theme-color" content="#3b0764" />
+  <meta name="theme-color" content="#39ff14" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: #f8fafc; background: repeating-linear-gradient(115deg, transparent 0 60px, rgba(250,204,21,.07) 60px 64px), linear-gradient(160deg, #3b0764 0%, #1e1b4b 50%, #042f2e 100%) fixed; }
@@ -55,7 +55,7 @@
     <div id="installMsg" aria-live="polite"></div>
   </div>
   <main class="card">
-    <h1>أبو السريع</h1>
+    <h1>ومضة</h1>
     <p class="sub">الصق رابط الفيديو ونزّله صوت أو فيديو.</p>
     <p class="works">يعمل مع إنستغرام وتيك توك</p>
     <input id="videoUrl" type="url" placeholder="https://..." aria-label="رابط الفيديو" />
@@ -161,7 +161,7 @@
       installPrompt = e;
           });
     window.addEventListener('appinstalled', () => {
-      installMsg.textContent = 'تم التثبيت. ابحث عن أبو السريع في قائمة ابدأ.';
+      installMsg.textContent = 'تم التثبيت. ابحث عن ومضة في قائمة ابدأ.';
     });
     installBtn.addEventListener('click', async () => {
       if (installPrompt) {
