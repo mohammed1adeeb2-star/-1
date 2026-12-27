@@ -15,7 +15,7 @@ CORS(app)
 
 @app.get("/")
 def home():
-    return send_file(os.path.join(BASE_DIR, "sound.html"))
+    return send_file(os.path.join(BASE_DIR, "index.html"))
 
 
 @app.post("/convert")
