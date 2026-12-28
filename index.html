@@ -78,6 +78,16 @@
     .toast { padding: 12px; background: rgba(15,23,42,.9); color: #f8fafc; border: 1px solid #334155; box-shadow: none; text-align: center; }
     .install .share-line { font-size: .85rem; font-weight: 600; color: #475569; }
     .install .share-line { margin: 16px 0 0; padding: 10px; border: 2px solid #172554; border-radius: 14px; }
+    #loader { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2,6,23,.96); text-align: center; overflow: auto; }
+    #loader[hidden] { display: none; }
+    #loader .box { width: 100%; max-width: 420px; margin: auto; }
+    #pct { font-size: 3.4rem; font-weight: 800; color: #39ff14; }
+    .track { height: 14px; margin: 8px 0; border-radius: 99px; background: #1e293b; overflow: hidden; }
+    #bar { height: 100%; width: 0; background: #39ff14; transition: width .4s; }
+    .field { position: relative; height: 220px; border: 1px solid #334155; border-radius: 16px; background: #0f172a; }
+    .field #bolt { position: absolute; width: 58px; height: 58px; margin: 0; padding: 0; border-radius: 50%; font-size: 1.8rem; background: #facc15; transition: top .25s, right .25s; }
+    #dhikr { margin: 14px 0; font-size: 1.4rem; font-weight: 700; }
+    #loader #cancelBtn { width: auto; padding: 8px 24px; background: transparent; color: #94a3b8; border: 1px solid #475569; }
   </style>
 </head>
 <body>
@@ -88,6 +98,17 @@
     <button id="installBtn" type="button">تثبيت التطبيق</button>
     <p class="share-line">عند تثبيت التطبيق على هاتفك (أندرويد) يمكنك مشاركة الفيديو إليه مباشرة من إنستغرام وتيك توك وفيسبوك.</p>
     <div id="installMsg" aria-live="polite"></div>
+  </div>
+  <div id="loader" hidden role="dialog" aria-label="جاري التحميل">
+    <div class="box">
+      <div id="pct">0%</div>
+      <div class="track"><div id="bar"></div></div>
+      <div id="stage"></div>
+      <p>العب وانت بتستنى: امسك البرق ⚡ النقاط: <b id="score">0</b></p>
+      <div class="field"><button id="bolt" type="button" aria-label="البرق">⚡</button></div>
+      <div id="dhikr"></div>
+      <button id="cancelBtn" type="button">إلغاء</button>
+    </div>
   </div>
   <main class="card">
     <h1>ومضة</h1>
@@ -139,6 +160,79 @@
       }
     }
 
+    const loader = document.getElementById('loader');
+    const bar = document.getElementById('bar');
+    const pct = document.getElementById('pct');
+    const stage = document.getElementById('stage');
+    const bolt = document.getElementById('bolt');
+    const scoreEl = document.getElementById('score');
+    const dhikr = document.getElementById('dhikr');
+    const PHRASES = ['سبحان الله', 'الحمد لله', 'لا إله إلا الله', 'الله أكبر', 'اللهم صلِّ على محمد', 'أستغفر الله'];
+    let score = 0;
+    let cancelled = false;
+
+    function moveBolt() {
+      bolt.style.right = Math.random() * 80 + '%';
+      bolt.style.top = Math.random() * 68 + '%';
+    }
+    bolt.addEventListener('click', () => {
+      scoreEl.textContent = ++score;
+      moveBolt();
+    });
+    document.getElementById('cancelBtn').addEventListener('click', () => { cancelled = true; });
+
+    function show(percent, text) {
+      bar.style.width = percent + '%';
+      pct.textContent = percent + '%';
+      stage.textContent = text;
+    }
+
+    async function readJson(res) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'فشل التحميل.');
+      return data;
+    }
+
+    async function download(url, mode) {
+      cancelled = false;
+      score = 0;
+      scoreEl.textContent = 0;
+      show(0, 'جاري الاتصال...');
+      loader.hidden = false;
+      moveBolt();
+      let n = 0;
+      dhikr.textContent = PHRASES[0];
+      const phrases = setInterval(() => { dhikr.textContent = PHRASES[++n % PHRASES.length]; }, 3500);
+      const mover = setInterval(moveBolt, 1400);
+      try {
+        const { id } = await readJson(await fetch('/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, mode })
+        }));
+        const started = Date.now();
+        while (true) {
+          await new Promise(r => setTimeout(r, 1000));
+          if (cancelled) throw new Error('تم الإلغاء.');
+          if (Date.now() - started > 600000) throw new Error('التحميل طوّل كتير. جرّب فيديو أقصر.');
+          const s = await readJson(await fetch('/progress/' + id, { cache: 'no-store' }));
+          if (s.state === 'error') throw new Error(s.error);
+          if (s.state === 'done') break;
+          show(s.percent, s.state === 'processing' ? 'جاري تجهيز الملف...' : 'جاري التحميل...');
+        }
+        show(100, 'جاري إرسال الملف إلك...');
+        const res = await fetch('/file/' + id);
+        if (!res.ok) await readJson(res);
+        // ننتظر وصول الملف كامل قبل إغلاق الشاشة
+        const blob = await res.blob();
+        return { blob: async () => blob };
+      } finally {
+        clearInterval(phrases);
+        clearInterval(mover);
+        loader.hidden = true;
+      }
+    }
+
     async function convert(mode) {
       const isVideo = mode === 'video';
       const player = isVideo ? videoPlayer : audioPlayer;
@@ -155,15 +249,7 @@
       dlLink.style.display = 'none';
       statusEl.textContent = 'جاري التجهيز... قد يستغرق دقيقة أول مرة.';
       try {
-        const res = await fetch('/convert', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url, mode })
-        });
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || 'فشل التحميل.');
-        }
+        const res = await download(url, mode);
         const blob = await res.blob();
         if (audioUrl) URL.revokeObjectURL(audioUrl);
         audioUrl = URL.createObjectURL(blob);
