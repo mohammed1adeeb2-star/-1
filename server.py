@@ -1,9 +1,12 @@
-import glob
 import os
+import re
+import glob
 import uuid
+import threading
+import time
 from urllib.parse import urlparse
 
-from flask import Flask, after_this_request, jsonify, request, send_file
+from flask import Flask, jsonify, request, send_file, after_this_request
 from flask_cors import CORS
 import yt_dlp
 
@@ -11,11 +14,17 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE_DIR, "downloads")
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# المواقع المسموحة
-ALLOWED = ("youtube.com", "youtu.be", "tiktok.com", "instagram.com", "facebook.com", "fb.watch")
+ALLOWED = (
+    "youtube.com", "youtu.be", "tiktok.com",
+    "instagram.com", "facebook.com", "fb.watch"
+)
 
 app = Flask(__name__)
 CORS(app)
+
+# In-memory job status. Jobs are kept while this server process is running.
+JOBS = {}
+LOCK = threading.Lock()
 
 
 def is_allowed(url):
@@ -24,9 +33,87 @@ def is_allowed(url):
         host = (parsed.hostname or "").lower()
     except ValueError:
         return False
+
     if parsed.scheme not in ("http", "https"):
         return False
-    return any(host == d or host.endswith("." + d) for d in ALLOWED)
+
+    return any(host == domain or host.endswith("." + domain) for domain in ALLOWED)
+
+
+def safe_title(value):
+    value = re.sub(r'[\\/:*?"<>|]+', "_", value or "download")
+    return value.strip(" ._")[:80] or "download"
+
+
+def update_job(job_id, **values):
+    with LOCK:
+        if job_id in JOBS:
+            JOBS[job_id].update(values)
+
+
+def run_download(job_id, url, mode):
+    is_video = mode == "video"
+    ext = "mp4" if is_video else "m4a"
+    output_template = os.path.join(OUT_DIR, f"{job_id}.%(ext)s")
+
+    def progress_hook(data):
+        status = data.get("status")
+        if status == "downloading":
+            total = data.get("total_bytes") or data.get("total_bytes_estimate") or 0
+            downloaded = data.get("downloaded_bytes") or 0
+            percent = round(downloaded * 100 / total) if total else 0
+            update_job(job_id, state="downloading", percent=max(0, min(percent, 99)))
+        elif status == "finished":
+            update_job(job_id, state="processing", percent=99)
+
+    options = {
+        "outtmpl": output_template,
+        "noplaylist": True,
+        "quiet": True,
+        "no_warnings": True,
+        "progress_hooks": [progress_hook],
+        "socket_timeout": 30,
+        "retries": 3,
+    }
+
+    if is_video:
+        options.update({
+            "format": "best[height<=720][ext=mp4]/best[height<=720]/best",
+            "merge_output_format": "mp4",
+        })
+    else:
+        options.update({
+            "format": "bestaudio/best",
+            "postprocessors": [{
+                "key": "FFmpegExtractAudio",
+                "preferredcodec": "m4a",
+                "preferredquality": "192",
+            }],
+        })
+
+    try:
+        update_job(job_id, state="downloading", percent=0)
+        with yt_dlp.YoutubeDL(options) as ydl:
+            info = ydl.extract_info(url, download=True)
+
+        expected_path = os.path.join(OUT_DIR, f"{job_id}.{ext}")
+        if not os.path.isfile(expected_path):
+            # Some extractors/container combinations may leave a different extension.
+            matches = glob.glob(os.path.join(OUT_DIR, f"{job_id}.*"))
+            if matches:
+                expected_path = matches[0]
+            else:
+                raise RuntimeError("اكتمل التحميل لكن لم يتم العثور على الملف الناتج.")
+
+        update_job(
+            job_id,
+            state="done",
+            percent=100,
+            path=expected_path,
+            filename=f"{safe_title(info.get('title'))}.{os.path.splitext(expected_path)[1].lstrip('.')}",
+        )
+    except Exception as exc:
+        update_job(job_id, state="error", error=f"فشل التحميل: {str(exc)[:400]}")
 
 
 @app.get("/")
@@ -34,66 +121,85 @@ def home():
     return send_file(os.path.join(BASE_DIR, "index.html"))
 
 
-# ملفات التطبيق
 @app.get("/<any('manifest.json', 'icon-192.png', 'icon-512.png'):name>")
 def app_files(name):
     return send_file(os.path.join(BASE_DIR, name))
 
 
-@app.post("/convert")
-def convert():
+@app.post("/start")
+def start_download():
     data = request.get_json(silent=True) or {}
     url = (data.get("url") or "").strip()
-    if not is_allowed(url):
-        return jsonify({"error": "الصق رابط فيديو صحيح."}), 400
+    mode = data.get("mode", "audio")
 
-    is_video = data.get("mode") == "video"
-    ext = "mp4" if is_video else "m4a"
+    if not is_allowed(url):
+        return jsonify({"error": "الصق رابط فيديو صحيح من موقع مدعوم."}), 400
+    if mode not in ("audio", "video"):
+        return jsonify({"error": "نوع التحميل غير صحيح."}), 400
 
     job_id = uuid.uuid4().hex
-    ydl_opts = {
-        "outtmpl": os.path.join(OUT_DIR, f"{job_id}.%(ext)s"),
-        "noplaylist": True,
-        "quiet": True,
-    }
-    if is_video:
-        # جودة لحد 720 عشان السيرفر المجاني
-        ydl_opts["format"] = "bv*+ba/b"
-        ydl_opts["format_sort"] = ["res:720", "vcodec:h264", "acodec:aac"]
-        ydl_opts["merge_output_format"] = "mp4"
-        ydl_opts["postprocessors"] = [
-            {"key": "FFmpegVideoRemuxer", "preferedformat": "mp4"}
-        ]
-    else:
-        ydl_opts["format"] = "bestaudio/best"
-        ydl_opts["postprocessors"] = [
-            {"key": "FFmpegExtractAudio", "preferredcodec": "m4a"}
-        ]
+    with LOCK:
+        JOBS[job_id] = {
+            "state": "queued",
+            "percent": 0,
+            "created": time.time(),
+        }
 
-    try:
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-    except Exception as exc:
-        return jsonify({"error": f"فشل التحميل: {exc}"}), 500
+    thread = threading.Thread(
+        target=run_download,
+        args=(job_id, url, mode),
+        daemon=True,
+    )
+    thread.start()
+    return jsonify({"id": job_id}), 202
 
-    file_path = os.path.join(OUT_DIR, f"{job_id}.{ext}")
-    if not os.path.exists(file_path):
-        return jsonify({"error": "ما انحفظ الملف."}), 500
 
-    title = (info.get("title") or "audio")[:80].replace("/", "_").replace("\\", "_")
+@app.get("/progress/<job_id>")
+def download_progress(job_id):
+    with LOCK:
+        job = JOBS.get(job_id)
+        if not job:
+            return jsonify({"error": "عملية التحميل غير موجودة أو انتهت صلاحيتها."}), 404
+        response = {
+            "state": job.get("state", "queued"),
+            "percent": job.get("percent", 0),
+        }
+        if job.get("error"):
+            response["error"] = job["error"]
+    return jsonify(response)
+
+
+@app.get("/file/<job_id>")
+def get_downloaded_file(job_id):
+    with LOCK:
+        job = JOBS.get(job_id)
+        if not job or job.get("state") != "done":
+            return jsonify({"error": "الملف لم يصبح جاهزاً بعد."}), 404
+        path = job.get("path")
+        filename = job.get("filename", "download")
+
+    if not path or not os.path.isfile(path):
+        return jsonify({"error": "ملف التحميل غير موجود على السيرفر."}), 404
 
     @after_this_request
     def cleanup(response):
-        for path in glob.glob(os.path.join(OUT_DIR, f"{job_id}.*")):
-            try:
+        try:
+            if os.path.isfile(path):
                 os.remove(path)
-            except OSError:
-                pass
+        except OSError:
+            pass
+        with LOCK:
+            JOBS.pop(job_id, None)
         return response
 
-    return send_file(file_path, as_attachment=True, download_name=f"{title}.{ext}")
+    return send_file(path, as_attachment=True, download_name=filename)
+
+
+@app.get("/health")
+def health():
+    return jsonify({"status": "ok"})
 
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
-    app.run(host="0.0.0.0", port=port)
+    app.run(host="0.0.0.0", port=port, threaded=True)
