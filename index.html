@@ -72,6 +72,12 @@
     .install #installBtn { font-size: 1rem; padding: 12px; }
     @media (display-mode: standalone) { .install { display: none; } }
     .tip { margin: -8px 0 18px; font-size: .86rem; line-height: 1.6; color: #93c5fd; text-align: center; }
+    .toast { position: fixed; right: 14px; bottom: 14px; z-index: 15; max-width: 240px; padding: 12px 14px; background: #fff; color: #0f172a; border-radius: 14px; font-size: .88rem; font-weight: 700; line-height: 1.6; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+    .toast button { width: auto; margin: 0; padding: 0 4px; float: left; background: transparent; color: #475569; font-size: 1.3rem; line-height: 1; }
+    @media (max-width: 700px) { .toast { position: static; align-self: flex-start; margin-top: 12px; } }
+    .toast { padding: 12px; background: rgba(15,23,42,.9); color: #f8fafc; border: 1px solid #334155; box-shadow: none; text-align: center; }
+    .install .share-line { font-size: .85rem; font-weight: 600; color: #475569; }
+    .install .share-line { margin: 16px 0 0; padding: 10px; border: 2px solid #172554; border-radius: 14px; }
   </style>
 </head>
 <body>
@@ -80,13 +86,13 @@
     
     <p>يمكنك تثبيت هذا الموقع كتطبيق</p>
     <button id="installBtn" type="button">تثبيت التطبيق</button>
+    <p class="share-line">عند تثبيت التطبيق على هاتفك (أندرويد) يمكنك مشاركة الفيديو إليه مباشرة من إنستغرام وتيك توك وفيسبوك.</p>
     <div id="installMsg" aria-live="polite"></div>
   </div>
   <main class="card">
     <h1>ومضة</h1>
     <p class="sub">الصق رابط الفيديو ونزّله صوت أو فيديو.</p>
     <p class="works">يعمل مع إنستغرام وتيك توك وفيسبوك</p>
-    <p class="tip">عند تثبيت التطبيق على أندرويد يمكنك مشاركة الفيديو إليه مباشرة من إنستغرام وتيك توك وفيسبوك.</p>
     <input id="videoUrl" type="url" placeholder="https://..." aria-label="رابط الفيديو" />
     <button id="goBtn" type="button">تحميل صوت</button>
     <button id="videoBtn" type="button">تحميل فيديو</button>
@@ -96,6 +102,7 @@
     <a id="dlLink" class="dl">حفظ الملف</a>
     <div class="note"><strong class="warn">يرجى عدم تحميل ما فيه موسيقى أو ما لا يجوز شرعًا.</strong><br /><span class="soft">المستخدم هو المسؤول عما يحمّله وعن امتلاكه حق استخدامه.</span></div>
   </main>
+  <div class="toast">عند تثبيت التطبيق على هاتفك (أندرويد) يمكنك مشاركة الفيديو إليه مباشرة من إنستغرام وتيك توك وفيسبوك.</div>
     <footer class="footer">
       <div class="dev">محمد المخللاتي — المبرمج</div>
       <div class="social">
