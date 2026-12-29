@@ -1,20 +1,13 @@
 <!DOCTYPE html>
-<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0f1c">
   <title>ومضة</title>
   <link rel="manifest" href="/manifest.json?v=4" />
   <link rel="apple-touch-icon" href="/icon-192.png?v=2" />
   <link rel="icon" href="/icon-192.png?v=2" />
   <meta name="theme-color" content="#172554" />
-  <link rel="manifest" href="/manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-  <link rel="apple-touch-icon" href="/icon-512.png">
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: #f8fafc; background: repeating-linear-gradient(115deg, transparent 0 60px, rgba(250,204,21,.07) 60px 64px), linear-gradient(160deg, #3b0764 0%, #1e1b4b 50%, #042f2e 100%) fixed; }
@@ -104,177 +97,6 @@
     .field .pop { background: #facc15; border-color: #facc15; box-shadow: none; opacity: .6; }
     #dhikr { margin: 14px 0; font-size: 1.4rem; font-weight: 700; }
     #loader #cancelBtn { width: auto; padding: 8px 24px; background: transparent; color: #94a3b8; border: 1px solid #475569; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: #0a0f1c;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .card {
-      width: 100%;
-      max-width: 440px;
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 20px;
-      padding: 24px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-    .logo {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      margin-bottom: 12px;
-      object-fit: cover;
-    }
-    h1 { font-size: 1.6rem; margin-bottom: 6px; }
-    .subtitle { font-size: 0.92rem; color: #94a3b8; margin-bottom: 18px; line-height: 1.5; }
-    input[type="url"] {
-      width: 100%;
-      padding: 13px 14px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
-      font-size: 0.95rem;
-      direction: ltr;
-      text-align: left;
-      margin-bottom: 12px;
-    }
-    .modes {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .mode-btn {
-      padding: 11px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #cbd5e1;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .mode-btn.active {
-      background: #162447;
-      border-color: #38bdf8;
-      color: #ffffff;
-    }
-    .primary-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 999px;
-      background: #162447;
-      color: #ffffff;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .secondary-btn {
-      width: 100%;
-      margin-top: 10px;
-      padding: 10px;
-      border: 1px solid #334155;
-      border-radius: 999px;
-      background: transparent;
-      color: #cbd5e1;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .status {
-      margin-top: 14px;
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      min-height: 22px;
-    }
-    .progress-wrap {
-      margin-top: 10px;
-      width: 100%;
-      height: 8px;
-      background: #1e293b;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: #38bdf8;
-      transition: width 0.2s ease;
-    }
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 50;
-    }
-    .modal-backdrop[hidden], [hidden] { display: none !important; }
-    .modal {
-      position: relative;
-      width: 100%;
-      max-width: 320px;
-      background: #ffffff;
-      color: #0f172a;
-      border-radius: 26px;
-      padding: 34px 20px 22px;
-      text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-    .close-btn {
-      position: absolute;
-      top: 12px;
-      left: 14px;
-      background: none;
-      border: none;
-      font-size: 1.5rem;
-      line-height: 1;
-      color: #475569;
-      cursor: pointer;
-    }
-    .modal h2 {
-      font-size: 1.15rem;
-      line-height: 1.5;
-      margin-bottom: 16px;
-      color: #0f172a;
-    }
-    .install-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 999px;
-      background: #111d42;
-      color: #ffffff;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      margin-bottom: 14px;
-    }
-    .share-box {
-      border: 1.5px solid #111d42;
-      border-radius: 18px;
-      padding: 12px;
-      font-size: 0.88rem;
-      line-height: 1.6;
-      color: #334155;
-      margin-bottom: 10px;
-    }
-    .manual-hint {
-      font-size: 0.84rem;
-      line-height: 1.6;
-      color: #475569;
-    }
   </style>
 </head>
 <body>
@@ -304,7 +126,6 @@
     </div>
   </div>
   <main class="card">
-    <img src="/icon-192.png" alt="ومضة" class="logo">
     <h1>ومضة</h1>
     <p class="sub">الصق رابط الفيديو ونزّله صوت أو فيديو.</p>
     <p class="works">يعمل مع إنستغرام وتيك توك وفيسبوك</p>
@@ -323,13 +144,6 @@
       <div class="social">
         <a class="insta" href="https://www.instagram.com/mohammed_almokhalalati/" target="_blank" rel="noopener">إنستغرام</a>
         <a class="whats" href="https://wa.me/972599053408" target="_blank" rel="noopener">واتساب</a>
-    <p class="subtitle">الصق رابط الفيديو للتحميل من يوتيوب أو تيك توك أو إنستغرام أو فيسبوك</p>
-
-    <form id="downloadForm">
-      <input id="urlInput" type="url" placeholder="https://..." required>
-      <div class="modes">
-        <button type="button" class="mode-btn active" data-mode="audio">صوت (M4A)</button>
-        <button type="button" class="mode-btn" data-mode="video">فيديو (MP4)</button>
       </div>
     </footer>
   <script>
@@ -341,8 +155,6 @@
     const videoPlayer = document.getElementById('videoPlayer');
     const dlLink = document.getElementById('dlLink');
     let audioUrl = null;
-      <button id="submitBtn" type="submit" class="primary-btn">تحميل</button>
-    </form>
 
     // المواقع المسموحة
     const SITES = {
@@ -351,7 +163,6 @@
       instagram: ['instagram.com'],
       facebook: ['facebook.com', 'fb.watch']
     };
-    <button id="openInstallBtn" type="button" class="secondary-btn">تثبيت التطبيق</button>
 
     function detectSite(text) {
       try {
@@ -375,11 +186,6 @@
     const dhikr = document.getElementById('dhikr');
     const PHRASES = ['سبحان الله', 'الحمد لله', 'لا إله إلا الله', 'الله أكبر', 'اللهم صلِّ على محمد', 'أستغفر الله'];
     let cancelled = false;
-    <div id="statusText" class="status"></div>
-    <div id="progressWrap" class="progress-wrap" hidden>
-      <div id="progressBar" class="progress-bar"></div>
-    </div>
-  </main>
 
     // ===== حالة التقدّم: الشريط يمشي بنعومة نحو القيمة الحقيقية =====
     let shown = 0;          // النسبة المعروضة
@@ -387,19 +193,6 @@
     let dlState = 'queued'; // حالة التحميل
     let dlStart = 0;
     let finished = false;
-  <div id="installModal" class="modal-backdrop" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-      <button id="closeModalBtn" type="button" class="close-btn" aria-label="إغلاق">×</button>
-      <h2 id="installTitle">يمكنك تثبيت هذا الموقع كتطبيق</h2>
-      <button id="installBtn" type="button" class="install-btn">تثبيت التطبيق</button>
-      <div class="share-box">
-        عند تثبيت التطبيق على هاتفك (أندرويد) يمكنك مشاركة الفيديو إليه مباشرة من إنستغرام وتيك توك وفيسبوك.
-      </div>
-      <p id="manualHint" class="manual-hint" hidden>
-        من قائمة المتصفح اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية. وقد يكون مثبتًا عندك من قبل.
-      </p>
-    </div>
-  </div>
 
     function currentTarget() {
       if (finished) return 100;
@@ -408,25 +201,12 @@
       const creep = Math.min(85, (Date.now() - dlStart) / 1000 * 1.2);
       return Math.min(99, Math.max(realTarget, creep));
     }
-  <script>
-    const form = document.getElementById("downloadForm");
-    const urlInput = document.getElementById("urlInput");
-    const submitBtn = document.getElementById("submitBtn");
-    const statusText = document.getElementById("statusText");
-    const progressWrap = document.getElementById("progressWrap");
-    const progressBar = document.getElementById("progressBar");
-    const modeButtons = document.querySelectorAll(".mode-btn");
-    let selectedMode = "audio";
 
     function renderProgress() {
       const v = Math.min(100, Math.round(shown));
       bar.style.width = shown + '%';
       pct.textContent = v + '%';
     }
-    const params = new URLSearchParams(window.location.search);
-    const sharedUrl = params.get("url") || params.get("text") || "";
-    const urlMatch = sharedUrl.match(/https?:\/\/\S+/);
-    if (urlMatch) urlInput.value = urlMatch[0];
 
     // ===== لعبة الدفاع =====
     let foes = [];
@@ -436,21 +216,10 @@
     let last = 0;
     let raf = 0;
     let running = false;
-    modeButtons.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        selectedMode = btn.dataset.mode;
-        modeButtons.forEach((b) => b.classList.toggle("active", b === btn));
-      });
-    });
 
     function drawLives() {
       livesEl.textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives);
     }
-    async function pollJob(jobId) {
-      while (true) {
-        const res = await fetch(`/progress/${jobId}`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "تعذر متابعة التحميل.");
 
     function resetGame() {
       foes.forEach(f => f.el.remove());
@@ -461,8 +230,6 @@
       scoreEl.textContent = 0;
       drawLives();
     }
-        const pct = Math.max(0, Math.min(100, Number(data.percent || 0)));
-        progressBar.style.width = `${pct}%`;
 
     function spawnFoe() {
       const el = document.createElement('div');
@@ -484,58 +251,24 @@
       el.addEventListener('pointerdown', hit);
       field.appendChild(el);
       foes.push(foe);
-        if (data.state === "downloading") {
-          statusText.textContent = `جاري التحميل... ${pct}%`;
-        } else if (data.state === "processing") {
-          statusText.textContent = "جاري تجهيز الملف...";
-        } else if (data.state === "done") {
-          statusText.textContent = "اكتمل التحميل، جاري حفظ الملف...";
-          window.location.href = `/file/${jobId}`;
-          return;
-        } else if (data.state === "error") {
-          throw new Error(data.error || "فشل التحميل.");
-        }
-        await new Promise((resolve) => setTimeout(resolve, 900));
-      }
     }
 
     function loop(now) {
       if (!running) return;
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const url = urlInput.value.trim();
-      if (!url) return;
 
       // التقدّم
       const t = currentTarget();
       shown += (t - shown) * Math.min(1, dt * 3);
       if (finished && shown > 99.5) shown = 100;
       renderProgress();
-      submitBtn.disabled = true;
-      progressWrap.hidden = false;
-      progressBar.style.width = "0%";
-      statusText.textContent = "جاري بدء التحميل...";
 
       // اللعبة
       spawnIn -= dt;
       if (spawnIn <= 0) {
         spawnFoe();
         spawnIn = Math.max(0.45, 1.2 - score * 0.02);
-      try {
-        const res = await fetch("/start", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url, mode: selectedMode })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "تعذر بدء التحميل.");
-        await pollJob(data.id);
-      } catch (err) {
-        statusText.textContent = err.message || "حدث خطأ غير متوقع.";
-      } finally {
-        submitBtn.disabled = false;
       }
       const limit = field.clientHeight - 26 - 40;
       foes = foes.filter(f => {
@@ -565,7 +298,6 @@
       last = performance.now();
       raf = requestAnimationFrame(loop);
     }
-    });
 
     function stopLoader() {
       running = false;
@@ -573,24 +305,14 @@
       foes.forEach(f => f.el.remove());
       foes = [];
     }
-    let deferredPrompt = null;
-    let waitingToInstall = false;
 
     document.getElementById('cancelBtn').addEventListener('click', () => { cancelled = true; });
-    const installModal = document.getElementById("installModal");
-    const openInstallBtn = document.getElementById("openInstallBtn");
-    const installBtn = document.getElementById("installBtn");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-    const manualHint = document.getElementById("manualHint");
 
     async function readJson(res) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'فشل التحميل.');
       return data;
     }
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.navigator.standalone === true;
 
     async function download(url, mode) {
       cancelled = false;
@@ -633,8 +355,6 @@
         stopLoader();
         loader.hidden = true;
       }
-    if (isStandalone) {
-      openInstallBtn.hidden = true;
     }
 
     async function convert(mode) {
@@ -667,18 +387,7 @@
         statusEl.textContent = e.message;
       } finally {
         goBtn.disabled = videoBtn.disabled = false;
-    async function runNativePrompt() {
-      if (!deferredPrompt) return false;
-      const evt = deferredPrompt;
-      deferredPrompt = null;
-      waitingToInstall = false;
-      evt.prompt();
-      const choice = await evt.userChoice;
-      if (choice && choice.outcome === "accepted") {
-        installModal.hidden = true;
-        openInstallBtn.hidden = true;
       }
-      return true;
     }
 
     // رابط جاي من زر المشاركة
@@ -720,12 +429,6 @@
         installMsg.textContent = /iphone|ipad/i.test(navigator.userAgent)
           ? 'في Safari اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية.'
           : 'من قائمة المتصفح اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية. وقد يكون مثبتًا عندك من قبل.';
-    window.addEventListener("beforeinstallprompt", (event) => {
-      event.preventDefault();
-      deferredPrompt = event;
-      manualHint.hidden = true;
-      if (!isStandalone) {
-        openInstallBtn.hidden = false;
       }
     });
   </script>
