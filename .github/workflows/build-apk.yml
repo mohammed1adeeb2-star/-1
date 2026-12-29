@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,10 +20,12 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install system dependencies
+      - name: Install system dependencies and NDK 28
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip curl ant openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev libssl-dev
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_DIR" "ndk;28.2.13676358" "platforms;android-33" "build-tools;33.0.2"
 
       - name: Build APK with Buildozer
         run: |
@@ -32,10 +34,7 @@ jobs:
           sudo ln -sf "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" "$SDK_DIR/tools/bin/sdkmanager"
           sudo ln -sf "$SDK_DIR/cmdline-tools/latest/bin/avdmanager" "$SDK_DIR/tools/bin/avdmanager"
 
-          NDK_DIR="$(find "$SDK_DIR/ndk" -maxdepth 1 -mindepth 1 -type d -name '28.*' | sort -V | tail -n 1)"
-          if [ -z "$NDK_DIR" ]; then
-            NDK_DIR="$(find "$SDK_DIR/ndk" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -n 1)"
-          fi
+          NDK_DIR="$SDK_DIR/ndk/28.2.13676358"
           ANT_DIR="$(dirname "$(dirname "$(which ant)")")"
           echo "SDK=$SDK_DIR | NDK=$NDK_DIR | ANT=$ANT_DIR"
 
@@ -45,7 +44,13 @@ jobs:
           python -m venv venv
           source venv/bin/activate
           pip install --upgrade pip setuptools wheel "cython<3.1" buildozer
-          yes | buildozer -v android debug
+          set -o pipefail
+          yes | buildozer -v android debug 2>&1 | tee build.log
+
+      - name: Show error context on failure
+        if: failure()
+        run: |
+          grep -n -C 12 -iE "error:|traceback|failed|not found|command failed" build.log | tail -n 60 || true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
