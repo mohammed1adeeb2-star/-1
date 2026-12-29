@@ -17,23 +17,27 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip curl openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev libssl-dev
+          sudo apt-get install -y git zip unzip curl ant openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev libssl-dev
 
       - name: Build APK with Buildozer
         run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          NDK_DIR="$(find "$SDK_DIR/ndk" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -n 1)"
+          ANT_DIR="$(dirname "$(dirname "$(which ant)")")"
+          echo "SDK=$SDK_DIR | NDK=$NDK_DIR | ANT=$ANT_DIR"
+
+          sed -i '/^android\.sdk_path/d;/^android\.ndk_path/d;/^android\.ant_path/d;/^android\.skip_update/d;/^android\.accept_sdk_license/d' buildozer.spec
+          sed -i "/^\[app\]/a android.sdk_path = $SDK_DIR\nandroid.ndk_path = $NDK_DIR\nandroid.ant_path = $ANT_DIR\nandroid.skip_update = True\nandroid.accept_sdk_license = True" buildozer.spec
+
           python -m venv venv
           source venv/bin/activate
           pip install --upgrade pip setuptools wheel "cython<3.1" buildozer
-          cat << 'EOF' > venv/lib/python3.11/site-packages/sitecustomize.py
-          import socket
-          _orig_getaddrinfo = socket.getaddrinfo
-          def _ipv4_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
-              return _orig_getaddrinfo(host, port, socket.AF_INET, type, proto, flags)
-          socket.getaddrinfo = _ipv4_getaddrinfo
-          EOF
           yes | buildozer -v android debug
 
       - name: Upload APK artifact
