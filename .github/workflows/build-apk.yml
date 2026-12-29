@@ -22,21 +22,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip curl openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses-dev libtinfo6 cmake libffi-dev libssl-dev
 
-      - name: Pre-install Android SDK and NDK via IPv4
-        run: |
-          mkdir -p "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools"
-          curl -4 -fSL -o /tmp/cmdline-tools.zip https://google.com
-          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tmp
-          mv /tmp/cmdline-tmp/cmdline-tools "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools/latest"
-          rm -rf /tmp/cmdline-tools.zip /tmp/cmdline-tmp
-
-          curl -4 -fSL -o /tmp/ndk.zip https://google.com
-          unzip -q /tmp/ndk.zip -d "$HOME/.buildozer/android/platform"
-          mv "$HOME/.buildozer/android/platform/android-ndk-r25b" "$HOME/.buildozer/android/platform/android-ndk-r25b" 2>/dev/null || true
-          rm -f /tmp/ndk.zip
-
-          yes | "$HOME/.buildozer/android/platform/android-sdk/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$HOME/.buildozer/android/platform/android-sdk" --licenses > /dev/null
-
       - name: Build APK with Buildozer
         run: |
           python -m venv venv
