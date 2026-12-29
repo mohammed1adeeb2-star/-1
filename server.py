@@ -14,6 +14,30 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE_DIR, "downloads")
 os.makedirs(OUT_DIR, exist_ok=True)
 
+IS_ANDROID = "ANDROID_ARGUMENT" in os.environ
+if IS_ANDROID:
+    from jnius import autoclass, detach
+    PythonActivity = autoclass("org.kivy.android.PythonActivity")
+    ContentValues = autoclass("android.content.ContentValues")
+    Downloads = autoclass("android.provider.MediaStore$Downloads")
+
+
+def save_to_phone(path, name):
+    # يحفظ الملف في التنزيلات/Wamdah على الموبايل
+    values = ContentValues()
+    values.put("_display_name", name)
+    values.put("relative_path", "Download/Wamdah")
+    resolver = PythonActivity.mActivity.getContentResolver()
+    uri = resolver.insert(Downloads.EXTERNAL_CONTENT_URI, values)
+    stream = resolver.openOutputStream(uri)
+    try:
+        with open(path, "rb") as f:
+            while chunk := f.read(65536):
+                stream.write(chunk)
+    finally:
+        stream.close()
+
+
 ALLOWED = (
     "youtube.com", "youtu.be", "tiktok.com",
     "instagram.com", "facebook.com", "fb.watch"
@@ -91,6 +115,14 @@ def run_download(job_id, url, mode):
             }],
         })
 
+    if IS_ANDROID:
+        options.pop("postprocessors", None)
+        options.pop("merge_output_format", None)
+        options["format"] = (
+            "best[height<=720][ext=mp4]/best[ext=mp4]/best" if is_video
+            else "bestaudio[ext=m4a]/bestaudio/best[ext=mp4]/best"
+        )
+
     try:
         update_job(job_id, state="downloading", percent=0)
         with yt_dlp.YoutubeDL(options) as ydl:
@@ -105,6 +137,10 @@ def run_download(job_id, url, mode):
             else:
                 raise RuntimeError("اكتمل التحميل لكن لم يتم العثور على الملف الناتج.")
 
+        if IS_ANDROID:
+            ext_found = os.path.splitext(expected_path)[1]
+            save_to_phone(expected_path, safe_title(info.get("title")) + ext_found)
+
         update_job(
             job_id,
             state="done",
@@ -114,6 +150,9 @@ def run_download(job_id, url, mode):
         )
     except Exception as exc:
         update_job(job_id, state="error", error=f"فشل التحميل: {str(exc)[:400]}")
+    finally:
+        if IS_ANDROID:
+            detach()
 
 
 @app.get("/")
