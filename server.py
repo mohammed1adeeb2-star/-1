@@ -77,7 +77,9 @@ def run_download(job_id, url, mode):
 
     if is_video:
         options.update({
-            "format": "best[height<=720][ext=mp4]/best[height<=720]/best",
+            # يقبل الفيديو الجاهز أو الصوت والصورة المنفصلين ويدمجهم
+            "format": "bv*[height<=720]+ba/b[height<=720]/bv*+ba/b",
+            "format_sort": ["res:720", "vcodec:h264", "acodec:aac"],
             "merge_output_format": "mp4",
         })
     else:
@@ -111,7 +113,16 @@ def run_download(job_id, url, mode):
             filename=f"{safe_title(info.get('title'))}.{os.path.splitext(expected_path)[1].lstrip('.')}",
         )
     except Exception as exc:
-        update_job(job_id, state="error", error=f"فشل التحميل: {str(exc)[:400]}")
+        text = str(exc)
+        low = text.lower()
+        if "login" in low or "cookies" in low or "private" in low:
+            message = "هذا المحتوى خاص أو يتطلب تسجيل دخول، لا يمكن تحميله."
+        elif "rate" in low and "limit" in low:
+            message = "الموقع رفض الطلب لكثرة المحاولات. جرّب بعد فترة."
+        else:
+            message = f"فشل التحميل: {text[:400]}"
+        print("download error:", text, flush=True)
+        update_job(job_id, state="error", error=message)
 
 
 @app.get("/")
