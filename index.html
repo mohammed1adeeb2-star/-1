@@ -97,6 +97,7 @@
     .field .pop { background: #facc15; border-color: #facc15; box-shadow: none; opacity: .6; }
     #dhikr { margin: 14px 0; font-size: 1.4rem; font-weight: 700; }
     #loader #cancelBtn { width: auto; padding: 8px 24px; background: transparent; color: #94a3b8; border: 1px solid #475569; }
+    #loader #dhikr { margin: 40px 0; font-size: 2rem; line-height: 1.8; color: #fff; }
   </style>
 </head>
 <body>
@@ -113,14 +114,6 @@
       <div id="pct">0%</div>
       <div class="track"><div id="bar"></div></div>
       <div id="stage"></div>
-      <div class="hud">
-        <span>النقاط: <b id="score">0</b></span>
-        <span id="lives" aria-label="المحاولات"></span>
-      </div>
-      <div class="field" id="field">
-        <div class="base" id="base">القاعدة: لا تدع الأعداء يصلون إليها</div>
-      </div>
-      <p style="margin:8px 0 0;font-size:.85rem;color:#94a3b8">اضغط على الأعداء الحمر قبل أن يصلوا للقاعدة</p>
       <div id="dhikr"></div>
       <button id="cancelBtn" type="button">إلغاء</button>
     </div>
@@ -179,12 +172,8 @@
     const bar = document.getElementById('bar');
     const pct = document.getElementById('pct');
     const stage = document.getElementById('stage');
-    const scoreEl = document.getElementById('score');
-    const livesEl = document.getElementById('lives');
-    const field = document.getElementById('field');
-    const base = document.getElementById('base');
     const dhikr = document.getElementById('dhikr');
-    const PHRASES = ['سبحان الله', 'الحمد لله', 'لا إله إلا الله', 'الله أكبر', 'اللهم صلِّ على محمد', 'أستغفر الله'];
+    const PHRASES = ['أستغفر الله', 'أستغفر الله العظيم وأتوب إليه', 'ربِّ اغفر لي وتب عليّ', 'سبحان الله وبحمده، أستغفر الله'];
     let cancelled = false;
 
     // ===== حالة التقدّم: الشريط يمشي بنعومة نحو القيمة الحقيقية =====
@@ -208,84 +197,17 @@
       pct.textContent = v + '%';
     }
 
-    // ===== لعبة الدفاع =====
-    let foes = [];
-    let score = 0;
-    let lives = 3;
-    let spawnIn = 0;
     let last = 0;
     let raf = 0;
     let running = false;
-
-    function drawLives() {
-      livesEl.textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives);
-    }
-
-    function resetGame() {
-      foes.forEach(f => f.el.remove());
-      foes = [];
-      score = 0;
-      lives = 3;
-      spawnIn = 0.4;
-      scoreEl.textContent = 0;
-      drawLives();
-    }
-
-    function spawnFoe() {
-      const el = document.createElement('div');
-      el.className = 'foe';
-      const w = field.clientWidth;
-      const x = Math.random() * Math.max(1, w - 44);
-      el.style.left = x + 'px';
-      const foe = { el, y: -44, speed: 55 + Math.random() * 35 + Math.min(score, 30) * 2.5 };
-      el.style.transform = 'translateY(-44px)';
-      const hit = e => {
-        e.preventDefault();
-        if (el.classList.contains('pop')) return;
-        el.classList.add('pop');
-        foe.dead = true;
-        score++;
-        scoreEl.textContent = score;
-        setTimeout(() => el.remove(), 120);
-      };
-      el.addEventListener('pointerdown', hit);
-      field.appendChild(el);
-      foes.push(foe);
-    }
 
     function loop(now) {
       if (!running) return;
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
-
-      // التقدّم
-      const t = currentTarget();
-      shown += (t - shown) * Math.min(1, dt * 3);
+      shown += (currentTarget() - shown) * Math.min(1, dt * 3);
       if (finished && shown > 99.5) shown = 100;
       renderProgress();
-
-      // اللعبة
-      spawnIn -= dt;
-      if (spawnIn <= 0) {
-        spawnFoe();
-        spawnIn = Math.max(0.45, 1.2 - score * 0.02);
-      }
-      const limit = field.clientHeight - 26 - 40;
-      foes = foes.filter(f => {
-        if (f.dead) return false;
-        f.y += f.speed * dt;
-        f.el.style.transform = 'translateY(' + f.y + 'px)';
-        if (f.y >= limit) {
-          f.el.remove();
-          lives--;
-          drawLives();
-          base.classList.add('hit');
-          setTimeout(() => base.classList.remove('hit'), 200);
-          return false;
-        }
-        return true;
-      });
-      if (lives <= 0) resetGame(); // يبدأ من جديد والتحميل مستمر
       raf = requestAnimationFrame(loop);
     }
 
@@ -293,7 +215,6 @@
       shown = 0; realTarget = 0; dlState = 'queued'; finished = false;
       dlStart = Date.now();
       renderProgress();
-      resetGame();
       running = true;
       last = performance.now();
       raf = requestAnimationFrame(loop);
@@ -302,8 +223,6 @@
     function stopLoader() {
       running = false;
       cancelAnimationFrame(raf);
-      foes.forEach(f => f.el.remove());
-      foes = [];
     }
 
     document.getElementById('cancelBtn').addEventListener('click', () => { cancelled = true; });
@@ -382,7 +301,8 @@
         dlLink.href = audioUrl;
         dlLink.download = site + (isVideo ? '-video.mp4' : '-audio.m4a');
         dlLink.style.display = 'block';
-        statusEl.textContent = 'جاهز. شغّله أو احفظه.';
+        dlLink.click(); // تنزيل تلقائي
+        statusEl.textContent = 'تم. إذا ما نزل الملف لحاله اضغط حفظ الملف.';
       } catch (e) {
         statusEl.textContent = e.message;
       } finally {
