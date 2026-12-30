@@ -1,208 +1,249 @@
-Skip to content
-Navigation Menu
-Products
-Developers
-Businesses
-Resources
-Pricing
-mohammed1adeeb2-star
--1
-Repository navigation
-Code
-Issues
-1
- (1)
-Pull requests
-Actions
-Projects
-Security and quality
-Insights
--1
-/index.html
-Go to file
- 
-
-Code
-
-Blame
-362 lines (343 loc) · 20.8 KB
 <!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0f1c">
   <title>ومضة</title>
   <link rel="manifest" href="/manifest.json?v=4" />
   <link rel="apple-touch-icon" href="/icon-192.png?v=2" />
   <link rel="icon" href="/icon-192.png?v=2" />
   <meta name="theme-color" content="#172554" />
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-512.png">
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; color: #f8fafc; background: repeating-linear-gradient(115deg, transparent 0 60px, rgba(250,204,21,.07) 60px 64px), linear-gradient(160deg, #3b0764 0%, #1e1b4b 50%, #042f2e 100%) fixed; }
-    .card { width: 100%; max-width: 560px; background: rgba(30,41,59,.94); border: 1px solid #334155; border-radius: 20px; padding: 26px; box-shadow: 0 24px 50px rgba(0,0,0,.45); }
-    h1 { margin: 0 0 8px; font-size: 1.4rem; text-align: center; }
-    .sub { margin: 0 0 18px; color: #cbd5e1; font-size: .94rem; line-height: 1.6; text-align: center; }
-    input { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 1rem; direction: ltr; text-align: left; }
-    input:focus { border-color: #38bdf8; }
-    button { width: 100%; margin-top: 12px; border: 0; border-radius: 11px; padding: 13px 16px; font-size: .96rem; font-weight: 700; background: linear-gradient(135deg, #38bdf8, #0ea5e9); color: #082f49; cursor: pointer; }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    .status { margin-top: 12px; font-size: .9rem; color: #cbd5e1; line-height: 1.5; text-align: center; word-break: break-word; }
-    audio, video { width: 100%; margin-top: 12px; display: none; }
-    video { max-height: 60vh; }
-    .dl { display: none; margin-top: 10px; padding: 12px; border-radius: 11px; background: #22c55e; color: #052e16; font-weight: 700; text-align: center; text-decoration: none; }
-    .note { margin-top: 14px; font-size: .78rem; color: #94a3b8; text-align: center; }
-    .footer { margin-top: 20px; padding-top: 16px; border-top: 1px solid #334155; text-align: center; }
-    .dev { font-weight: 800; margin-bottom: 10px; }
-    .social { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    .social a { text-decoration: none; padding: 9px 16px; border-radius: 10px; font-size: .88rem; font-weight: 700; }
-    .insta { background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af); color: #fff; }
-    .whats { background: #22c55e; color: #052e16; }
-    body { padding-bottom: 52px; }
-    .corner { position: fixed; left: 14px; bottom: 12px; font-size: .82rem; font-weight: 700; color: #f8fafc; background: rgba(15,23,42,.85); padding: 6px 12px; border-radius: 8px; }
-    .works { margin: -10px 0 18px; font-size: .86rem; font-weight: 700; color: #facc15; text-align: center; }
-    body { flex-direction: column; padding-bottom: 20px; }
-    .footer { align-self: flex-end; margin-top: auto; padding: 12px; border: 1px solid #334155; border-radius: 14px; background: rgba(15,23,42,.9); }
-    .card { margin-top: auto; margin-bottom: 16px; }
-    .warn { color: #dc2626; font-size: .95rem; font-weight: 800; }
-    .soft { color: #fca5a5; }
-    .install { align-self: flex-start; max-width: 320px; margin-bottom: 16px; text-align: center; }
-    .install button { margin: 0; font-size: 1.25rem; padding: 16px 28px; background: #facc15; color: #1e1b4b; }
-    .install p { margin: 8px 0 0; font-weight: 700; }
-    #installMsg { margin-top: 6px; font-size: .88rem; line-height: 1.6; color: #cbd5e1; }
-    @media (display-mode: standalone) { .install { display: none; } }
-    body { background: radial-gradient(circle at top, #172554 0%, #0b1120 55%, #020617 100%) fixed; }
-    /* إشعار التثبيت */
-    .install { position: fixed; top: 14px; left: 14px; right: 14px; max-width: 420px; margin: 0 auto; z-index: 20; padding: 46px 18px 16px; border: 2px solid #facc15; border-radius: 16px; background: #0f172a; box-shadow: 0 18px 40px rgba(0,0,0,.6); }
-    .install p { color: #f8fafc; }
-    .note { border: 2px solid #dc2626; border-radius: 12px; padding: 12px; background: rgba(220,38,38,.1); }
-    .install { position: fixed; top: 14px; left: 14px; right: 14px; margin: 0 auto; max-width: 420px; z-index: 20; padding: 14px 18px 18px; background: #1e293b; border: 2px solid #facc15; border-radius: 16px; box-shadow: 0 18px 40px rgba(0,0,0,.6); animation: drop .5s ease-out; }
-    .install p { color: #f8fafc; margin: 0 0 12px; }
-    .install #installBtn { width: 100%; }
-    .install #closeInstall { display: block; width: 32px; margin: 0 0 6px; margin-inline-start: auto; padding: 2px; background: transparent; color: #f8fafc; font-size: 1.4rem; }
-    @keyframes drop { from { transform: translateY(-120%); } }
-    .note { border: 3px solid #dc2626; border-radius: 12px; padding: 12px; background: rgba(220,38,38,.1); line-height: 1.7; }
-    /* تصميم الإشعار الجديد */
-    .install { top: 90px; max-width: 380px; padding: 30px 22px 22px; background: #fff; border: 0; border-top: 8px solid #39ff14; border-radius: 22px; }
-    .install p { color: #0f172a; font-size: 1.1rem; margin-bottom: 16px; }
-    .install #installBtn { background: #172554; color: #fff; border-radius: 999px; }
-    .install #installMsg { color: #334155; }
-    .install #closeInstall { position: absolute; top: -16px; left: -8px; width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 50%; background: #dc2626; color: #fff; border: 3px solid #fff; font-size: 1.6rem; line-height: 1; }
-    .install { max-width: 480px; padding: 48px 32px 32px; border-top: 0; }
-    .install p { font-size: 1.3rem; }
-    .install #installBtn { font-size: 1.35rem; padding: 18px; }
-    .install #closeInstall { top: 8px; left: 8px; width: auto; height: auto; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; color: #475569; }
-    .works { color: #f8fafc; }
-    .install { max-width: 560px; padding: 58px 40px 42px; }
-    .install #closeInstall { left: auto; right: 10px; }
-    @media (display-mode: standalone) { .install { display: none; } }
-    .install { max-width: 215px; min-height: 310px; padding: 40px 14px 18px; display: flex; flex-direction: column; justify-content: center; }
-    .install p { font-size: 1rem; line-height: 1.7; }
-    .install #installBtn { font-size: 1rem; padding: 12px; }
-    @media (display-mode: standalone) { .install { display: none; } }
-    .tip { margin: -8px 0 18px; font-size: .86rem; line-height: 1.6; color: #93c5fd; text-align: center; }
-    .toast { position: fixed; right: 14px; bottom: 14px; z-index: 15; max-width: 240px; padding: 12px 14px; background: #fff; color: #0f172a; border-radius: 14px; font-size: .88rem; font-weight: 700; line-height: 1.6; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-    .toast button { width: auto; margin: 0; padding: 0 4px; float: left; background: transparent; color: #475569; font-size: 1.3rem; line-height: 1; }
-    @media (max-width: 700px) { .toast { position: static; align-self: flex-start; margin-top: 12px; } }
-    .toast { padding: 12px; background: rgba(15,23,42,.9); color: #f8fafc; border: 1px solid #334155; box-shadow: none; text-align: center; }
-    .install .share-line { font-size: .85rem; font-weight: 600; color: #475569; }
-    .install .share-line { margin: 16px 0 0; padding: 10px; border: 2px solid #172554; border-radius: 14px; }
-
-    /* شاشة الانتظار + لعبة الدفاع */
-    #loader { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2,6,23,.96); text-align: center; overflow: auto; }
-    #loader[hidden] { display: none; }
-    #loader .box { width: 100%; max-width: 420px; margin: auto; }
-    #pct { font-size: 3.4rem; font-weight: 800; color: #39ff14; }
-    .track { height: 14px; margin: 8px 0; border-radius: 99px; background: #1e293b; overflow: hidden; }
-    #bar { height: 100%; width: 0; background: #39ff14; }
-    #stage { min-height: 1.4em; color: #cbd5e1; font-size: .9rem; }
-    .hud { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 6px; font-weight: 700; }
-    #lives { letter-spacing: 4px; color: #f87171; }
-    .field { position: relative; height: 240px; overflow: hidden; border: 1px solid #334155; border-radius: 16px; background: #0f172a; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-    .field .base { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: #166534; border-top: 3px solid #39ff14; font-size: .75rem; line-height: 23px; color: #dcfce7; }
-    .field .base.hit { background: #991b1b; border-top-color: #f87171; }
-    .field .foe { position: absolute; top: 0; width: 44px; height: 44px; border-radius: 50%; background: #dc2626; border: 3px solid #fff; box-shadow: 0 0 12px rgba(220,38,38,.7); cursor: pointer; }
-    .field .foe::after { content: ""; position: absolute; top: 12px; left: 8px; width: 20px; height: 6px; background: #fff; border-radius: 3px; }
+@@ -104,177 +97,6 @@
     .field .pop { background: #facc15; border-color: #facc15; box-shadow: none; opacity: .6; }
     #dhikr { margin: 14px 0; font-size: 1.4rem; font-weight: 700; }
     #loader #cancelBtn { width: auto; padding: 8px 24px; background: transparent; color: #94a3b8; border: 1px solid #475569; }
-    #loader #dhikr { margin: 40px 0; font-size: 2rem; line-height: 1.8; color: #fff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #0a0f1c;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      object-fit: cover;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    .subtitle { font-size: 0.92rem; color: #94a3b8; margin-bottom: 18px; line-height: 1.5; }
+    input[type="url"] {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      direction: ltr;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+    .modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mode-btn {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #162447;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 999px;
+      background: #162447;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .secondary-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .status {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      min-height: 22px;
+    }
+    .progress-wrap {
+      margin-top: 10px;
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #38bdf8;
+      transition: width 0.2s ease;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop[hidden], [hidden] { display: none !important; }
+    .modal {
+      position: relative;
+      width: 100%;
+      max-width: 320px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 26px;
+      padding: 34px 20px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      line-height: 1;
+      color: #475569;
+      cursor: pointer;
+    }
+    .modal h2 {
+      font-size: 1.15rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+    .install-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 999px;
+      background: #111d42;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    .share-box {
+      border: 1.5px solid #111d42;
+      border-radius: 18px;
+      padding: 12px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #334155;
+      margin-bottom: 10px;
+    }
+    .manual-hint {
+      font-size: 0.84rem;
+      line-height: 1.6;
+      color: #475569;
+    }
   </style>
 </head>
 <body>
-  <div class="install" role="dialog" aria-label="تثبيت التطبيق">
-    <button id="closeInstall" type="button" aria-label="إغلاق">×</button>
-
-    <p>يمكنك تثبيت هذا الموقع كتطبيق</p>
-    <button id="installBtn" type="button">تثبيت التطبيق</button>
-    <p class="share-line">عند تثبيت التطبيق على هاتفك (أندرويد) يمكنك مشاركة الفيديو إليه مباشرة من إنستغرام وتيك توك وفيسبوك.</p>
-    <div id="installMsg" aria-live="polite"></div>
-  </div>
-  <div id="loader" hidden role="dialog" aria-label="جاري التحميل">
-    <div class="box">
-      <div id="pct">0%</div>
-      <div class="track"><div id="bar"></div></div>
-      <div id="stage"></div>
-      <div id="dhikr"></div>
-      <button id="cancelBtn" type="button">إلغاء</button>
+@@ -304,7 +126,6 @@
     </div>
   </div>
   <main class="card">
+    <img src="/icon-192.png" alt="ومضة" class="logo">
     <h1>ومضة</h1>
     <p class="sub">الصق رابط الفيديو ونزّله صوت أو فيديو.</p>
     <p class="works">يعمل مع إنستغرام وتيك توك وفيسبوك</p>
-    <input id="videoUrl" type="url" placeholder="https://..." aria-label="رابط الفيديو" />
-    <button id="goBtn" type="button">تحميل صوت</button>
-    <button id="videoBtn" type="button">تحميل فيديو</button>
-    <div class="status" id="status" aria-live="polite"></div>
-    <audio id="player" controls></audio>
-    <video id="videoPlayer" controls playsinline></video>
-    <a id="dlLink" class="dl">حفظ الملف</a>
-    <div class="note"><strong class="warn">يرجى عدم تحميل ما فيه موسيقى أو ما لا يجوز شرعًا.</strong><br /><span class="soft">المستخدم هو المسؤول عما يحمّله وعن امتلاكه حق استخدامه.</span></div>
-  </main>
-  <div class="toast">عند تثبيت التطبيق على هاتفك (أندرويد) يمكنك مشاركة الفيديو إليه مباشرة من إنستغرام وتيك توك وفيسبوك.</div>
-    <footer class="footer">
-      <div class="dev">محمد المخللاتي — المبرمج</div>
+@@ -323,13 +144,6 @@ <h1>ومضة</h1>
       <div class="social">
         <a class="insta" href="https://www.instagram.com/mohammed_almokhalalati/" target="_blank" rel="noopener">إنستغرام</a>
         <a class="whats" href="https://wa.me/972599053408" target="_blank" rel="noopener">واتساب</a>
+    <p class="subtitle">الصق رابط الفيديو للتحميل من يوتيوب أو تيك توك أو إنستغرام أو فيسبوك</p>
+
+    <form id="downloadForm">
+      <input id="urlInput" type="url" placeholder="https://..." required>
+      <div class="modes">
+        <button type="button" class="mode-btn active" data-mode="audio">صوت (M4A)</button>
+        <button type="button" class="mode-btn" data-mode="video">فيديو (MP4)</button>
       </div>
     </footer>
   <script>
-    const input = document.getElementById('videoUrl');
-    const goBtn = document.getElementById('goBtn');
-    const statusEl = document.getElementById('status');
-    const videoBtn = document.getElementById('videoBtn');
-    const audioPlayer = document.getElementById('player');
+@@ -341,8 +155,6 @@ <h1>ومضة</h1>
     const videoPlayer = document.getElementById('videoPlayer');
     const dlLink = document.getElementById('dlLink');
     let audioUrl = null;
+      <button id="submitBtn" type="submit" class="primary-btn">تحميل</button>
+    </form>
 
     // المواقع المسموحة
     const SITES = {
-      youtube: ['youtube.com', 'youtu.be'],
-      tiktok: ['tiktok.com'],
+@@ -351,7 +163,6 @@ <h1>ومضة</h1>
       instagram: ['instagram.com'],
       facebook: ['facebook.com', 'fb.watch']
     };
+    <button id="openInstallBtn" type="button" class="secondary-btn">تثبيت التطبيق</button>
 
     function detectSite(text) {
       try {
-        const host = new URL(text).hostname.toLowerCase();
-        return Object.keys(SITES).find(name =>
-          SITES[name].some(d => host === d || host.endsWith('.' + d))
-        );
-      } catch (e) {
-        return undefined;
-      }
-    }
-
-    const loader = document.getElementById('loader');
-    const bar = document.getElementById('bar');
-    const pct = document.getElementById('pct');
-    const stage = document.getElementById('stage');
+@@ -375,31 +186,13 @@ <h1>ومضة</h1>
     const dhikr = document.getElementById('dhikr');
-    const PHRASES = ['أستغفر الله', 'أستغفر الله العظيم وأتوب إليه', 'ربِّ اغفر لي وتب عليّ', 'سبحان الله وبحمده، أستغفر الله'];
+    const PHRASES = ['سبحان الله', 'الحمد لله', 'لا إله إلا الله', 'الله أكبر', 'اللهم صلِّ على محمد', 'أستغفر الله'];
     let cancelled = false;
+    <div id="statusText" class="status"></div>
+    <div id="progressWrap" class="progress-wrap" hidden>
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+  </main>
 
     // ===== حالة التقدّم: الشريط يمشي بنعومة نحو القيمة الحقيقية =====
     let shown = 0;          // النسبة المعروضة
@@ -210,193 +251,209 @@ Blame
     let dlState = 'queued'; // حالة التحميل
     let dlStart = 0;
     let finished = false;
+  <div id="installModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+      <button id="closeModalBtn" type="button" class="close-btn" aria-label="إغلاق">×</button>
+      <h2 id="installTitle">يمكنك تثبيت هذا الموقع كتطبيق</h2>
+      <button id="installBtn" type="button" class="install-btn">تثبيت التطبيق</button>
+      <div class="share-box">
+        عند تثبيت التطبيق على هاتفك (أندرويد) يمكنك مشاركة الفيديو إليه مباشرة من إنستغرام وتيك توك وفيسبوك.
+      </div>
+      <p id="manualHint" class="manual-hint" hidden>
+        من قائمة المتصفح اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية. وقد يكون مثبتًا عندك من قبل.
+      </p>
+    </div>
+  </div>
 
     function currentTarget() {
       if (finished) return 100;
-      if (dlState === 'processing') return Math.max(realTarget, 95);
-      // إذا السيرفر ما بعت نسبة بعد، نزحف ببطء حتى 85 كحد أقصى
+@@ -408,25 +201,12 @@ <h2 id="installTitle">يمكنك تثبيت هذا الموقع كتطبيق</h2
       const creep = Math.min(85, (Date.now() - dlStart) / 1000 * 1.2);
       return Math.min(99, Math.max(realTarget, creep));
     }
+  <script>
+    const form = document.getElementById("downloadForm");
+    const urlInput = document.getElementById("urlInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusText = document.getElementById("statusText");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressBar = document.getElementById("progressBar");
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    let selectedMode = "audio";
 
     function renderProgress() {
       const v = Math.min(100, Math.round(shown));
       bar.style.width = shown + '%';
       pct.textContent = v + '%';
     }
+    const params = new URLSearchParams(window.location.search);
+    const sharedUrl = params.get("url") || params.get("text") || "";
+    const urlMatch = sharedUrl.match(/https?:\/\/\S+/);
+    if (urlMatch) urlInput.value = urlMatch[0];
 
+    // ===== لعبة الدفاع =====
+    let foes = [];
+@@ -436,21 +216,10 @@ <h2 id="installTitle">يمكنك تثبيت هذا الموقع كتطبيق</h2
     let last = 0;
     let raf = 0;
     let running = false;
+    modeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedMode = btn.dataset.mode;
+        modeButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    function drawLives() {
+      livesEl.textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives);
+    }
+    async function pollJob(jobId) {
+      while (true) {
+        const res = await fetch(`/progress/${jobId}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "تعذر متابعة التحميل.");
+
+    function resetGame() {
+      foes.forEach(f => f.el.remove());
+@@ -461,8 +230,6 @@ <h2 id="installTitle">يمكنك تثبيت هذا الموقع كتطبيق</h2
+      scoreEl.textContent = 0;
+      drawLives();
+    }
+        const pct = Math.max(0, Math.min(100, Number(data.percent || 0)));
+        progressBar.style.width = `${pct}%`;
+
+    function spawnFoe() {
+      const el = document.createElement('div');
+@@ -484,58 +251,24 @@ <h2 id="installTitle">يمكنك تثبيت هذا الموقع كتطبيق</h2
+      el.addEventListener('pointerdown', hit);
+      field.appendChild(el);
+      foes.push(foe);
+        if (data.state === "downloading") {
+          statusText.textContent = `جاري التحميل... ${pct}%`;
+        } else if (data.state === "processing") {
+          statusText.textContent = "جاري تجهيز الملف...";
+        } else if (data.state === "done") {
+          statusText.textContent = "اكتمل التحميل، جاري حفظ الملف...";
+          window.location.href = `/file/${jobId}`;
+          return;
+        } else if (data.state === "error") {
+          throw new Error(data.error || "فشل التحميل.");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 900));
+      }
+    }
 
     function loop(now) {
       if (!running) return;
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
-      shown += (currentTarget() - shown) * Math.min(1, dt * 3);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const url = urlInput.value.trim();
+      if (!url) return;
+
+      // التقدّم
+      const t = currentTarget();
+      shown += (t - shown) * Math.min(1, dt * 3);
       if (finished && shown > 99.5) shown = 100;
       renderProgress();
-      raf = requestAnimationFrame(loop);
-    }
+      submitBtn.disabled = true;
+      progressWrap.hidden = false;
+      progressBar.style.width = "0%";
+      statusText.textContent = "جاري بدء التحميل...";
 
-    function startLoader() {
-      shown = 0; realTarget = 0; dlState = 'queued'; finished = false;
-      dlStart = Date.now();
-      renderProgress();
-      running = true;
+      // اللعبة
+      spawnIn -= dt;
+      if (spawnIn <= 0) {
+        spawnFoe();
+        spawnIn = Math.max(0.45, 1.2 - score * 0.02);
+      try {
+        const res = await fetch("/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, mode: selectedMode })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "تعذر بدء التحميل.");
+        await pollJob(data.id);
+      } catch (err) {
+        statusText.textContent = err.message || "حدث خطأ غير متوقع.";
+      } finally {
+        submitBtn.disabled = false;
+      }
+      const limit = field.clientHeight - 26 - 40;
+      foes = foes.filter(f => {
+@@ -565,32 +298,21 @@ <h2 id="installTitle">يمكنك تثبيت هذا الموقع كتطبيق</h2
       last = performance.now();
       raf = requestAnimationFrame(loop);
     }
+    });
 
     function stopLoader() {
       running = false;
       cancelAnimationFrame(raf);
+      foes.forEach(f => f.el.remove());
+      foes = [];
     }
+    let deferredPrompt = null;
+    let waitingToInstall = false;
 
     document.getElementById('cancelBtn').addEventListener('click', () => { cancelled = true; });
+    const installModal = document.getElementById("installModal");
+    const openInstallBtn = document.getElementById("openInstallBtn");
+    const installBtn = document.getElementById("installBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const manualHint = document.getElementById("manualHint");
 
     async function readJson(res) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'فشل التحميل.');
       return data;
     }
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
 
     async function download(url, mode) {
       cancelled = false;
-      stage.textContent = 'جاري الاتصال...';
-      loader.hidden = false;
-      startLoader();
-      let n = 0;
-      dhikr.textContent = PHRASES[0];
-      const phrases = setInterval(() => { dhikr.textContent = PHRASES[++n % PHRASES.length]; }, 3500);
-      try {
-        const { id } = await readJson(await fetch('/start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url, mode })
-        }));
-        dlStart = Date.now();
-        const started = Date.now();
-        while (true) {
-          await new Promise(r => setTimeout(r, 700));
-          if (cancelled) throw new Error('تم الإلغاء.');
-          if (Date.now() - started > 600000) throw new Error('التحميل طوّل كتير. جرّب فيديو أقصر.');
-          const s = await readJson(await fetch('/progress/' + id, { cache: 'no-store' }));
-          if (s.state === 'error') throw new Error(s.error);
-          if (s.state === 'done') break;
-          dlState = s.state;
-          realTarget = Math.max(realTarget, s.percent || 0);
-          stage.textContent = s.state === 'processing' ? 'جاري تجهيز الملف...' : 'جاري التحميل...';
-        }
-        finished = true;
-        stage.textContent = 'جاري إرسال الملف إلك...';
-        const res = await fetch('/file/' + id);
-        if (!res.ok) await readJson(res);
-        // ننتظر وصول الملف كامل قبل إغلاق الشاشة
-        const blob = await res.blob();
-        // نترك الشريط يوصل 100% قبل الإغلاق
-        for (let i = 0; i < 20 && shown < 99.5; i++) await new Promise(r => setTimeout(r, 50));
-        return { blob: async () => blob };
-      } finally {
-        clearInterval(phrases);
+@@ -633,8 +355,6 @@ <h2 id="installTitle">يمكنك تثبيت هذا الموقع كتطبيق</h2
         stopLoader();
         loader.hidden = true;
       }
+    if (isStandalone) {
+      openInstallBtn.hidden = true;
     }
 
     async function convert(mode) {
-      const isVideo = mode === 'video';
-      const player = isVideo ? videoPlayer : audioPlayer;
-      // يأخذ الرابط حتى لو كان معه نص (شائع في مشاركة تيك توك)
-      const found = input.value.match(/https?:\/\/\S+/);
-      const url = found ? found[0] : '';
-      const site = detectSite(url);
-      if (!site) {
-        statusEl.textContent = 'الصق رابط فيديو صحيح.';
-        return;
-      }
-      goBtn.disabled = videoBtn.disabled = true;
-      [audioPlayer, videoPlayer].forEach(p => { p.pause(); p.style.display = 'none'; });
-      dlLink.style.display = 'none';
-      statusEl.textContent = 'جاري التجهيز... قد يستغرق دقيقة أول مرة.';
-      try {
-        const res = await download(url, mode);
-        const blob = await res.blob();
-        if (audioUrl) URL.revokeObjectURL(audioUrl);
-        audioUrl = URL.createObjectURL(blob);
-        player.src = audioUrl;
-        player.style.display = 'block';
-        dlLink.href = audioUrl;
-        dlLink.download = site + (isVideo ? '-video.mp4' : '-audio.m4a');
-        dlLink.style.display = 'block';
-        dlLink.click(); // تنزيل تلقائي
-        statusEl.textContent = 'تم. إذا ما نزل الملف لحاله اضغط حفظ الملف.';
-      } catch (e) {
+@@ -667,18 +387,7 @@ <h2 id="installTitle">يمكنك تثبيت هذا الموقع كتطبيق</h2
         statusEl.textContent = e.message;
       } finally {
         goBtn.disabled = videoBtn.disabled = false;
+    async function runNativePrompt() {
+      if (!deferredPrompt) return false;
+      const evt = deferredPrompt;
+      deferredPrompt = null;
+      waitingToInstall = false;
+      evt.prompt();
+      const choice = await evt.userChoice;
+      if (choice && choice.outcome === "accepted") {
+        installModal.hidden = true;
+        openInstallBtn.hidden = true;
       }
+      return true;
     }
 
     // رابط جاي من زر المشاركة
-    const params = new URLSearchParams(location.search);
-    const shared = [params.get('url'), params.get('text')].join(' ').match(/https?:\/\/\S+/);
-    if (shared) {
-      input.value = shared[0];
-      statusEl.textContent = 'وصل الرابط. اختر تحميل صوت أو فيديو.';
-      const box = document.querySelector('.install');
-      if (box) box.style.display = 'none';
-    }
-
-    goBtn.addEventListener('click', () => convert('audio'));
-    videoBtn.addEventListener('click', () => convert('video'));
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !goBtn.disabled) convert('audio');
-    });
-
-    // زر التثبيت على اللابتوب
-    let installPrompt = null;
-    const installBtn = document.getElementById('installBtn');
-    const installMsg = document.getElementById('installMsg');
-    const installBox = document.querySelector('.install');
-    // إخفاء الزر داخل التطبيق فقط (آيفون)
-    if (navigator.standalone) installBox.style.display = 'none';
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      installPrompt = e;
-    });
-    window.addEventListener('appinstalled', () => {
-      installMsg.textContent = 'تم التثبيت. ابحث عن ومضة في قائمة ابدأ.';
-    });
-    installBtn.addEventListener('click', async () => {
-      if (installPrompt) {
-        installPrompt.prompt();
-        await installPrompt.userChoice;
-        installPrompt = null;
-      } else {
+@@ -720,12 +429,6 @@ <h2 id="installTitle">يمكنك تثبيت هذا الموقع كتطبيق</h2
         installMsg.textContent = /iphone|ipad/i.test(navigator.userAgent)
           ? 'في Safari اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية.'
           : 'من قائمة المتصفح اختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية. وقد يكون مثبتًا عندك من قبل.';
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      manualHint.hidden = true;
+      if (!isStandalone) {
+        openInstallBtn.hidden = false;
       }
     });
   </script>
-  <script>
-    // زر الإغلاق مستقل عن باقي الكود
-    document.getElementById('closeInstall').onclick = function () {
-      this.parentElement.remove();
-    };
-  </script>
-</body>
-</html>
-Footer
-© 2026 GitHub, Inc.
-Footer navigation
-Terms
-Privacy
-Security
-Status
-Community
-Docs
-Contact
-Manage cookies
-Do not share my personal information
