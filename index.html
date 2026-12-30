@@ -98,6 +98,236 @@
     #dhikr { margin: 14px 0; font-size: 1.4rem; font-weight: 700; }
     #loader #cancelBtn { width: auto; padding: 8px 24px; background: transparent; color: #94a3b8; border: 1px solid #475569; }
     #loader #dhikr { margin: 40px 0; font-size: 2rem; line-height: 1.8; color: #fff; }
+
+    /* لمسة تصميم موحّدة */
+    :root {
+      color-scheme: dark;
+      --ink: #eaf2ff;
+      --muted: #a9b9d2;
+      --line: rgba(148, 190, 225, .22);
+      --glass: rgba(10, 24, 48, .82);
+      --cyan: #67e8f9;
+      --blue: #60a5fa;
+    }
+    body {
+      position: relative;
+      isolation: isolate;
+      min-height: 100svh;
+      padding: 28px 18px 22px;
+      gap: 18px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 15% 15%, rgba(14,165,233,.24), transparent 34%),
+        radial-gradient(ellipse at 88% 78%, rgba(20,184,166,.18), transparent 32%),
+        radial-gradient(ellipse at 75% 8%, rgba(99,102,241,.20), transparent 28%),
+        linear-gradient(145deg, #071326 0%, #0b1c35 48%, #071827 100%) fixed;
+    }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      width: 290px;
+      height: 290px;
+      border: 1px solid rgba(103,232,249,.10);
+      border-radius: 50%;
+      pointer-events: none;
+      box-shadow: 0 0 0 35px rgba(103,232,249,.025), 0 0 0 75px rgba(103,232,249,.018);
+    }
+    body::before { top: -150px; right: -90px; }
+    body::after { bottom: -190px; left: -110px; }
+    .card {
+      position: relative;
+      width: min(100%, 570px);
+      margin: 150px auto 0;
+      padding: 34px clamp(20px, 5vw, 38px);
+      border: 1px solid rgba(148, 210, 245, .25);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(18,39,68,.94), rgba(8,22,43,.94));
+      box-shadow: 0 28px 80px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.06);
+      backdrop-filter: blur(18px);
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 12%;
+      left: 12%;
+      height: 2px;
+      border-radius: 0 0 8px 8px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--blue), transparent);
+      opacity: .9;
+    }
+    h1 {
+      margin-bottom: 10px;
+      font-size: clamp(2rem, 7vw, 2.55rem);
+      font-weight: 900;
+      letter-spacing: -.8px;
+      background: linear-gradient(100deg, #fff, #a5f3fc 55%, #93c5fd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .sub { color: #c4d4e9; margin-bottom: 14px; }
+    .works {
+      display: inline-block;
+      margin: 0 auto 22px;
+      padding: 8px 14px;
+      border: 1px solid rgba(103,232,249,.2);
+      border-radius: 999px;
+      background: rgba(8,145,178,.12);
+      color: #a5f3fc;
+      font-size: .82rem;
+    }
+    input {
+      min-height: 54px;
+      padding: 15px 17px;
+      border: 1px solid rgba(148,190,225,.28);
+      border-radius: 15px;
+      outline: none;
+      background: rgba(3,12,27,.72);
+      color: #f8fafc;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    input::placeholder { color: #7186a5; }
+    input:focus {
+      border-color: var(--cyan);
+      background: rgba(3,12,27,.92);
+      box-shadow: 0 0 0 4px rgba(103,232,249,.10);
+    }
+    button {
+      min-height: 50px;
+      border-radius: 14px;
+      background: linear-gradient(120deg, #67e8f9, #60a5fa);
+      color: #08213b;
+      box-shadow: 0 8px 22px rgba(14,165,233,.18);
+      transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+    }
+    button:not(:disabled):hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 12px 26px rgba(14,165,233,.25); }
+    button:not(:disabled):active { transform: translateY(0); }
+    #videoBtn {
+      color: #eaf2ff;
+      border: 1px solid rgba(147,197,253,.28);
+      background: rgba(30,64,112,.55);
+      box-shadow: none;
+    }
+    .status { color: #c5d5e9; }
+    .dl {
+      border: 1px solid rgba(134,239,172,.28);
+      background: linear-gradient(120deg, #34d399, #86efac);
+      color: #052e24;
+      box-shadow: 0 8px 22px rgba(16,185,129,.16);
+    }
+    .note {
+      margin-top: 22px;
+      border: 1px solid rgba(251,113,133,.32);
+      border-radius: 15px;
+      padding: 13px 15px;
+      background: rgba(127,29,29,.13);
+      line-height: 1.8;
+    }
+    .warn { color: #fda4af; font-size: .88rem; }
+    .soft { color: #c6aeb8; font-size: .78rem; }
+    .footer {
+      align-self: center;
+      margin: 0 auto 0;
+      padding: 13px 18px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(7,19,38,.72);
+      box-shadow: 0 12px 35px rgba(0,0,0,.18);
+      backdrop-filter: blur(12px);
+    }
+    .dev { color: #dbeafe; font-size: .9rem; }
+    .social a { border-radius: 999px; padding: 9px 18px; transition: transform .18s ease, filter .18s ease; }
+    .social a:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .toast {
+      right: 16px;
+      bottom: 16px;
+      max-width: 260px;
+      border: 1px solid rgba(103,232,249,.24);
+      border-radius: 14px;
+      background: rgba(8,24,46,.92);
+      color: #dbeafe;
+      box-shadow: 0 14px 36px rgba(0,0,0,.28);
+      backdrop-filter: blur(12px);
+    }
+    /* بطاقة تثبيت صغيرة وأنيقة على الجانب */
+    .install {
+      top: 18px;
+      left: 18px;
+      right: auto;
+      width: 230px;
+      max-width: calc(100vw - 36px);
+      min-height: 0;
+      display: block;
+      padding: 42px 16px 16px;
+      border: 1px solid rgba(103,232,249,.28);
+      border-top: 3px solid var(--cyan);
+      border-radius: 18px;
+      background: rgba(10,25,48,.94);
+      box-shadow: 0 18px 45px rgba(0,0,0,.32);
+      backdrop-filter: blur(16px);
+    }
+    .install p { color: #eaf2ff; font-size: .94rem; line-height: 1.6; margin-bottom: 12px; }
+    .install .share-line {
+      margin: 12px 0 0;
+      padding: 10px;
+      border: 1px solid rgba(148,190,225,.18);
+      border-radius: 12px;
+      color: #b8c9df;
+      font-size: .76rem;
+    }
+    .install #installBtn {
+      min-height: 44px;
+      padding: 11px;
+      border-radius: 12px;
+      background: linear-gradient(120deg, #67e8f9, #60a5fa);
+      color: #08213b;
+      font-size: .92rem;
+    }
+    .install #closeInstall {
+      top: 8px;
+      right: 9px;
+      left: auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(148,163,184,.12);
+      color: #dbeafe;
+      font-size: 1.2rem;
+    }
+    #loader {
+      background:
+        radial-gradient(ellipse at 50% 20%, rgba(14,165,233,.18), transparent 45%),
+        rgba(2,8,23,.97);
+      backdrop-filter: blur(12px);
+    }
+    #loader .box {
+      padding: 28px 22px;
+      border: 1px solid rgba(103,232,249,.22);
+      border-radius: 24px;
+      background: rgba(10,25,48,.9);
+      box-shadow: 0 24px 70px rgba(0,0,0,.4);
+    }
+    #pct { color: #67e8f9; text-shadow: 0 0 24px rgba(103,232,249,.25); }
+    .track { height: 12px; background: #1e3554; }
+    #bar { border-radius: inherit; background: linear-gradient(90deg, #2dd4bf, #67e8f9, #60a5fa); box-shadow: 0 0 14px rgba(103,232,249,.35); }
+    #stage { color: #b8c9df; }
+    #loader #dhikr { color: #dffaff; font-size: clamp(1.35rem, 5vw, 1.8rem); }
+    #loader #cancelBtn { border-radius: 999px; }
+    @media (max-width: 700px) {
+      body { padding: 18px 14px 20px; gap: 14px; }
+      .install { top: 12px; left: 12px; width: 190px; padding: 38px 12px 12px; }
+      .install .share-line { font-size: .7rem; }
+      .card { margin-top: 160px; padding: 28px 19px; border-radius: 23px; }
+      .footer { width: 100%; }
+      .toast { position: static; align-self: center; margin-top: 0; max-width: 100%; }
+    }
+    @media (max-width: 380px) {
+      .install { width: 170px; }
+      .card { margin-top: 170px; }
+    }
+
   </style>
 </head>
 <body>
