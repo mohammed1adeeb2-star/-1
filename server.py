@@ -16,7 +16,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 ALLOWED = (
     "youtube.com", "youtu.be", "tiktok.com",
-    "instagram.com", "facebook.com", "fb.watch"
+    "instagram.com", "facebook.com", "fb.watch", "snapchat.com"
 )
 
 app = Flask(__name__)
