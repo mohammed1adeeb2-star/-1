@@ -330,6 +330,9 @@
 
     html.in-app .install { display: none !important; }
     @media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen), (display-mode: window-controls-overlay) { .install { display: none !important; } }
+    .paste-row { display: flex; gap: 8px; align-items: stretch; }
+    .paste-row input { flex: 1; min-width: 0; margin: 0; }
+    .paste-row #pasteBtn { width: auto; margin: 0; padding: 0 18px; flex: none; }
   </style>
   <script>
     // داخل التطبيق المثبت ما بنعرض دعوة التثبيت
@@ -361,7 +364,10 @@
     <h1>ومضة</h1>
     <p class="sub">الصق رابط الفيديو ونزّله صوت أو فيديو.</p>
     <p class="works">يعمل مع إنستغرام وتيك توك وفيسبوك وسناب شات</p>
-    <input id="videoUrl" type="url" placeholder="https://..." aria-label="رابط الفيديو" />
+    <div class="paste-row">
+      <input id="videoUrl" type="url" placeholder="https://..." aria-label="رابط الفيديو" />
+      <button id="pasteBtn" type="button">لصق</button>
+    </div>
     <button id="goBtn" type="button">تحميل صوت</button>
     <button id="videoBtn" type="button">تحميل فيديو</button>
     <div class="status" id="status" aria-live="polite"></div>
@@ -598,5 +604,20 @@
       this.parentElement.remove();
     };
   </script>
+<script>
+  document.getElementById('pasteBtn').addEventListener('click', async () => {
+    const box = document.getElementById('videoUrl');
+    const msg = document.getElementById('status');
+    try {
+      const text = (await navigator.clipboard.readText()).trim();
+      const link = text.match(/https?:\/\/\S+/);
+      if (link) { box.value = link[0]; msg.textContent = 'تم لصق الرابط.'; }
+      else { msg.textContent = 'ما في رابط منسوخ. انسخ رابط الفيديو أولاً.'; }
+    } catch (e) {
+      box.focus();
+      msg.textContent = 'المتصفح منع اللصق التلقائي. اضغط مطولاً داخل الخانة واختر لصق.';
+    }
+  });
+</script>
 </body>
 </html>
